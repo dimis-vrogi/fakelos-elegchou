@@ -29,7 +29,7 @@ const go = (path, instead) => {
 function Work({ path }) {
   const [, , id, what] = path.split('/');
   // A property that was deleted, or an old link: back to the list.
-  useEffect(() => { if (state.ready && id && id !== 'new' && !find(id)) go('/app', true); });
+  useEffect(() => { if (state.ready && here().path === path && id && id !== 'new' && !find(id)) go('/app', true); });
   if (!state.ready) return html`<p class="wait">${env.t.loading}</p>`;
   const p = id === 'new' ? null : find(id) || (state.properties.length === 1 ? state.properties[0] : null);
   if (!state.properties.length || id === 'new') return html`${state.properties.length > 0 && html`<${Tabs} at="new" />`}<div class="folder one"><${NewProperty} go=${go} /></div>`;
