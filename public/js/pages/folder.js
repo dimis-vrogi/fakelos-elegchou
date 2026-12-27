@@ -1,0 +1,182 @@
+// The folder of each property: what it needs, what it has, and the inspection countdown.
+import { env, link } from '../env.js';
+import { calendar, dates } from '../ics.js';
+import { makeSheet } from '../makepdf.js';
+import { COUNTED, DATED, DOCS, GROUPS, ITEMS, KIT, byUrgency, needs, notice, review, today } from '../rules.js';
+import { saveFile } from '../save.js';
+import { addFiles, addProperty, clearDevice, count, dropGuess, forget, leaveExample, moveToAccount, patch, removeFile, removeProperty, retry, state, toast } from '../store.js';
+import { latin, sayStatus, showDate, showSize } from '../text.js';
+import { Check, Field, Icon, Mark, Stepper, html, useEffect, useRef, useState } from '../ui.js';
+import { Viewer } from './viewer.js';
+
+const nameOf = p => p.data.name || env.t.f.unnamed;
+const whole = v => (v === '' ? null : Math.max(0, Number.parseInt(v, 10) || 0));
+
+/* ---------- the property's own details ---------- */
+
+function Basics({ d, set, first }) {
+  const t = env.t.f;
+  return html`<div class="fields">
+    <${Field} id="d-name" label=${t.name} hint=${first && t.nameHint} value=${d.name} maxlength="60" onInput=${v => set({ name: v })} wide autofocus=${first} />
+    ${!first && html`<${Field} id="d-ama" label=${t.ama} value=${d.ama} maxlength="30" inputmode="numeric" onInput=${v => set({ ama: v })} wide /><${Field} id="d-address" label=${t.address} value=${d.address} maxlength="140" autocomplete="off" onInput=${v => set({ address: v })} wide />`}
+    <${Field} id="d-m2" label=${t.m2} type="number" inputmode="numeric" min="1" max="5000" value=${d.m2} onInput=${v => set({ m2: Math.min(5000, whole(v) || 0) || null })} />
+    <${Field} id="d-beds" label=${t.beds} type="number" inputmode="numeric" min="0" max="50" value=${d.beds} onInput=${v => set({ beds: whole(v) === null ? null : Math.min(50, whole(v)) })} />
+    ${!first && html`<${Field} id="d-manager" label=${t.manager} value=${d.manager} maxlength="90" autocomplete="name" onInput=${v => set({ manager: v })} wide /><${Field} id="d-phone" label=${t.phone} value=${d.phone} maxlength="40" type="tel" autocomplete="tel" onInput=${v => set({ phone: v })} wide />`}
+    <div class="wide"><${Check} id="d-high" label=${t.high} on=${d.high} onChange=${v => set({ high: v })} /></div>
+  </div><p class="calc" role="status">${d.m2 ? t.calc(needs(d, 'ext'), needs(d, 'smoke')) : ''}</p>`;
+}
+
+export function NewProperty({ go }) {
+  const t = env.t.f, last = state.properties.at(-1)?.data, [d, setD] = useState({ name: '', m2: null, beds: 1, high: false });
+  const make = async e => {
+    e.preventDefault();
+    const p = await addProperty({ ...d, ...(last?.manager && { manager: last.manager }), ...(last?.phone && { phone: last.phone }) });
+    if (p) { count('start'); go('/app/' + p.id); }
+  };
+  return html`<form class="paper first" onSubmit=${make}><h1>${t.newH}</h1><p>${t.newP}</p><${Basics} d=${d} set=${c => setD(x => ({ ...x, ...c }))} first />
+    <button class="go big" type="submit">${t.create}</button></form>`;
+}
+
+function Details({ p, open, onToggle }) {
+  const t = env.t.f, d = p.data;
+  return html`<section class=${'details' + (open ? ' open' : '')} id="details"><button type="button" class="sum" aria-expanded=${open} onClick=${onToggle}>
+      <span><b>${nameOf(p)}</b><small>${[d.ama ? `${t.ama} ${d.ama}` : t.noAma, d.m2 && t.m2N(d.m2), typeof d.beds === 'number' && t.bedsN(d.beds)].filter(Boolean).join(', ')}</small></span><span class="edit">${open ? env.t.b.close : env.t.b.edit}</span></button>
+    ${open && html`<div class="panel"><${Basics} d=${d} set=${c => patch(p.id, c)} /><button type="button" class="plain bad" onClick=${() => removeProperty(p.id, t.deleted(nameOf(p)))}><${Icon} n="bin" />${t.del}</button></div>`}</section>`;
+}
+
+/* ---------- one requirement ---------- */
+
+function Files({ p, item, onView }) {
+  const t = env.t.f, files = p.files.filter(f => f.item === item), busy = state.busy.filter(b => b.property === p.id && b.item === item), [over, setOver] = useState(false), guess = state.guess[p.id + item];
+  const take = list => list?.length && addFiles(p.id, item, list);
+  return html`<div class=${'files' + (over ? ' over' : '')} onDragOver=${e => { e.preventDefault(); setOver(true); }} onDragLeave=${() => setOver(false)} onDrop=${e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
+    ${files.map(f => html`<div class="file" key=${f.id}><button type="button" class="open" onClick=${() => onView(f)}><${Icon} n=${f.mime === 'application/pdf' ? 'file' : 'photo'} /><span><b>${f.name}</b><small>${[f.mime === 'application/pdf' && t.pages(f.pages), showSize(f.size, env.lang)].filter(Boolean).join(', ')}</small></span></button>
+      <button type="button" class="round" aria-label=${`${env.t.b.del}: ${f.name}`} onClick=${() => removeFile(p.id, f, t.fileDel(f.name))}><${Icon} n="bin" /></button></div>`)}
+    ${busy.map(b => html`<div class=${'file ' + b.step} key=${b.key} role="status"><span class="open"><${Icon} n="file" /><span><b>${b.name}</b><small>${b.step === 'error' ? env.t.err[b.code] || env.t.err.any : b.step === 'reading' ? t.reading : state.mode === 'account' ? t.uploading : t.reading}</small></span></span>${b.step === 'error' && html`<button type="button" class="round" aria-label=${env.t.b.close} onClick=${() => forget(b.key)}><${Icon} n="close" /></button>`}</div>`)}
+    <label class="pick"><${Icon} n="plus" /><span>${over ? t.drop : files.length ? t.another : t.file}</span><input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" aria-label=${`${t.file}: ${env.t.items[item].t}`} onChange=${e => { take(e.target.files); e.target.value = ''; }} /></label>
+    ${guess && html`<p class="guess" role="status"><span>${t.guess(showDate(guess, env.lang, 'long'))}</span><button type="button" class="go" onClick=${() => { patch(p.id, { [item + '.until']: guess }); dropGuess(p.id + item); }}>${env.t.b.yes}</button><button type="button" class="ghost" onClick=${() => dropGuess(p.id + item)}>${env.t.b.no}</button></p>`}
+  </div>`;
+}
+
+function Kit({ p }) {
+  const t = env.t, have = p.data.kit || [], put = kit => patch(p.id, { kit: KIT.filter(k => kit.includes(k)) });
+  return html`<div class="kit">${KIT.map(k => html`<${Check} key=${k} id=${'k-' + k} label=${t.kit[k]} on=${have.includes(k)} onChange=${on => put(on ? [...have, k] : have.filter(x => x !== k))} />`)}</div>
+    <div class="acts">${have.length < KIT.length && html`<button type="button" class="ghost" onClick=${() => put(KIT)}>${t.f.kitAll}</button>`}<${Print} which="label" p=${p}>${t.f.kitLabel}<//></div>`;
+}
+
+/** Prints by making a one-page PDF, which works on phones too. */
+function Print({ which, p, children }) {
+  const [busy, setBusy] = useState(false);
+  const make = async () => {
+    setBusy(true);
+    try {
+      const ok = await saveFile(which === 'label' ? 'epigrafi-farmakeiou.pdf' : `tilefona-anagkis-${latin(p.data.name || '')}.pdf`, await makeSheet(p.data, which, env.lang), 'application/pdf');
+      if (!ok) toast(ok === null ? env.t.s.noSave : env.t.s.declined);
+    } catch (e) { console.error(e); toast('any'); }
+    setBusy(false);
+  };
+  return html`<button type="button" class="ghost" disabled=${busy} onClick=${make}><${Icon} n="print" />${children}</button>`;
+}
+
+function Room() {
+  const t = env.t.f, [v, setV] = useState(''), n = Number.parseFloat(String(v).replace(',', '.')), say = x => (Math.ceil(x * 100) / 100).toLocaleString(env.lang === 'el' ? 'el-GR' : 'en-GB', { maximumFractionDigits: 2 });
+  return html`<div class="room"><${Field} id="room" label=${t.room} value=${v} inputmode="decimal" onInput=${setV} /><p role="status">${n > 0 && n < 500 ? t.roomOut(say(n * 0.1), say(n * 0.05)) : ''}</p></div>`;
+}
+
+function Item({ p, s, open, onToggle, next, onNext, onView }) {
+  const t = env.t, k = s.key, it = t.items[k], d = p.data, [noted, setNoted] = useState(false), doc = DOCS.includes(k), hasFile = p.files.some(f => f.item === k), put = c => patch(p.id, c);
+  const tick = label => html`<${Check} id=${'v-' + k} label=${label} on=${d[k + '.ok']} onChange=${v => put({ [k + '.ok']: v })} />`;
+  return html`<section class=${`item ${s.state}${open ? ' open' : ''}`} id=${'r-' + k}>
+    <h3><button type="button" aria-expanded=${open} aria-controls=${'p-' + k} onClick=${onToggle}><${Mark} state=${s.state} /><span class="name">${it.t}</span><span class="say">${sayStatus(s, env.lang)}</span><${Icon} n="down" /></button></h3>
+    ${open && html`<div class="panel" id=${'p-' + k}>
+      <p>${it.rule}</p>
+      ${COUNTED.includes(k) && html`<${Stepper} id=${'v-' + k} label=${t.f.have} value=${d[k + '.have']} onChange=${v => put({ [k + '.have']: v })} />`}
+      ${k === 'exit' && tick(t.f.inPlace)}
+      ${k === 'aid' && html`<${Kit} p=${p} />`}
+      ${k === 'phones' && html`<div class="fields"><${Field} id="v-hospital" label=${t.hospital} type="tel" value=${d.hospital} maxlength="60" onInput=${v => put({ hospital: v })} /><${Field} id="v-taxi" label=${t.taxi} type="tel" value=${d.taxi} maxlength="60" onInput=${v => put({ taxi: v })} /></div><div class="acts"><${Print} which="sheet" p=${p}>${t.f.sheet}<//></div>${tick(t.f.posted)}`}
+      ${k === 'light' && html`<${Room} />${tick(t.f.bigEnough)}`}
+      ${k === 'height' && tick(t.f.bigEnough)}
+      ${k === 'ac' && !d.high && tick(t.f.inPlace)}
+      ${!doc && !hasFile && html`<p class="soft">${t.f.photoTip}</p>`}
+      <${Files} p=${p} item=${k} onView=${onView} />
+      ${DATED.includes(k) && html`<${Field} id=${'v-' + k} label=${t.f.until} type="date" value=${d[k + '.until']} onInput=${v => { put({ [k + '.until']: v }); dropGuess(p.id + k); }} />`}
+      <ul class="tips">${it.tips.map(x => html`<li>${x}</li>`)}</ul>
+      ${noted || d['note.' + k] ? html`<div class="field"><label for=${'n-' + k}>${t.f.note}</label><textarea id=${'n-' + k} rows="2" maxlength="300" value=${d['note.' + k] || ''} onInput=${e => put({ ['note.' + k]: e.target.value })}></textarea><small>${t.f.noteHint}</small></div>` : html`<button type="button" class="plain" onClick=${() => setNoted(true)}>${t.f.addNote}</button>`}
+      ${s.state !== 'bad' && (next ? html`<button type="button" class="go next" onClick=${onNext}>${t.f.next(t.items[next].t)}</button>` : html`<a class="go next" href=${link(`/app/${p.id}/send`)}>${t.f.send}</a>`)}
+    </div>`}</section>`;
+}
+
+/* ---------- the side of the folder ---------- */
+
+function Score({ p, r, sent }) {
+  const t = env.t.f, done = !r.bad.length;
+  return html`<section class=${'paper score' + (done ? ' done' : '')}>
+    <p class="tally"><strong>${r.ready}</strong> ${t.of(r.total)}</p>
+    <div class="meter" aria-hidden="true">${r.items.map(i => html`<i class=${i.state}></i>`)}</div>
+    ${done && html`<span class="stamp" aria-hidden="true">${t.stamp}</span>`}
+    <p>${done ? t.all12 : t.left(r.bad.length)} ${r.soon.length ? t.soonN(r.soon.length) : r.next ? t.nextOut(env.t.items[r.next.key].t, showDate(r.next.date, env.lang)) : ''}</p>
+    <a class=${sent ? 'ghost big' : 'go big'} href=${link(`/app/${p.id}/send`)}><${Icon} n="send" />${t.send}</a></section>`;
+}
+
+function Notice({ p, r, onOpen }) {
+  const t = env.t.f, n = notice(p.data), put = c => patch(p.id, c), clear = { 'notice.on': '', 'notice.due': '', 'notice.ref': '', 'notice.office': '', 'notice.sent': '' };
+  if (!n) return html`<section class="paper notice"><h2>${t.noticeH}</h2><p>${t.noticeP}</p><button type="button" class="ghost" onClick=${() => { put({ ...clear, 'notice.on': today() }); count('notice'); }}><${Icon} n="mail" />${t.noticeGo}</button></section>`;
+  if (n.sent) return html`<section class="paper notice"><h2>${t.sentOn(showDate(n.sent, env.lang, 'long'))}</h2><div class="acts"><button type="button" class="plain" onClick=${() => put({ 'notice.sent': '' })}>${env.t.b.undo}</button><button type="button" class="plain" onClick=${() => put({ ...clear, 'notice.on': today() })}>${t.noticeNew}</button></div></section>`;
+  const gone = Math.max(0, Math.min(10, 10 - n.left));
+  return html`<section class="paper notice on"><p class="left"><strong>${n.left < 0 ? t.overH : t.leftDays(n.left)}</strong><span>${n.left < 0 ? t.over(showDate(n.due, env.lang)) : t.leftTo(n.left, showDate(n.due, env.lang))}</span></p>
+    <div class="strip" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => html`<i class=${i < gone ? 'gone' : ''}></i>`)}</div>
+    ${r.bad.length > 0 && html`<h2>${t.first}</h2><ul class="todo">${r.bad.map(i => html`<li><button type="button" onClick=${() => onOpen(i.key)}>${env.t.items[i.key].t}</button></li>`)}</ul>`}
+    <div class="fields"><${Field} id="n-on" label=${t.on} type="date" value=${n.on} max=${today()} onInput=${v => v && put({ 'notice.on': v })} wide /></div>
+    <details class="more"><summary>${t.more}</summary><div class="fields"><${Field} id="n-due" label=${t.due} type="date" value=${p.data['notice.due']} onInput=${v => put({ 'notice.due': v })} wide /><${Field} id="n-ref" label=${t.ref} value=${n.ref} maxlength="60" onInput=${v => put({ 'notice.ref': v })} wide /><${Field} id="n-office" label=${t.office} value=${n.office} maxlength="120" onInput=${v => put({ 'notice.office': v })} wide /></div>
+      <button type="button" class="plain bad" onClick=${() => put(clear)}>${t.noticeOff}</button></details>
+    ${!n.own && html`<small>${t.min}</small>`}</section>`;
+}
+
+function Remind({ p }) {
+  const t = env.t.f, any = dates([p], env.lang).length > 0, mail = state.mode === 'account' && state.config.mail && state.user?.remind;
+  const save = async () => { const ok = await saveFile(`lixeis-${latin(p.data.name || '')}.ics`, new TextEncoder().encode(calendar([p], env.lang)), 'text/calendar'); if (!ok) toast(ok === null ? env.t.s.noSave : env.t.s.declined); };
+  return html`<section class="paper"><h2>${t.remindH}</h2><p>${!any ? t.noDates : mail ? t.remindMail : t.remindCal}</p>${any && html`<button type="button" class="ghost" onClick=${save}><${Icon} n="date" />${t.cal}</button>`}</section>`;
+}
+
+const Keep = () => state.mode === 'device' && state.config.accounts && html`<section class="paper keep"><h2>${env.t.f.keepH}</h2><p>${env.t.f.keepP}</p><a class="go" href="/signup">${env.t.f.keep}</a></section>`;
+
+/* ---------- the pages ---------- */
+
+export const Saving = () => state.saving && state.mode === 'account' && html`<p class=${'saving ' + state.saving} role="status">${env.t.saving[state.saving]}${state.saving === 'failed' && html` <button type="button" class="plain" onClick=${retry}>${env.t.b.retry}</button>`}</p>`;
+
+export function Bars({ go }) {
+  const t = env.t.f;
+  if (state.mode === 'example') return html`<div class="bar"><p>${t.exampleBar}</p><button type="button" class="go" onClick=${async () => { await leaveExample(); go(state.properties.length ? '/app' : '/app/new'); }}>${t.exampleGo}</button></div>`;
+  if (env.preview) return html`<div class="bar"><p>${t.previewBar}</p></div>`;
+  if (state.moving) return html`<div class="bar" role="status"><p>${t.moving}</p></div>`;
+  if (state.mode === 'account' && state.onDevice > 0) return html`<div class="bar"><p>${t.moveH(state.onDevice)}</p><button type="button" class="go" onClick=${() => moveToAccount().catch(e => toast(e.code || 'any'))}>${t.move}</button><button type="button" class="ghost" onClick=${clearDevice}>${t.moveNo}</button></div>`;
+  return null;
+}
+
+export function Tabs({ at }) {
+  const t = env.t.f, ref = useRef();
+  useEffect(() => { ref.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [at]);
+  const tab = (id, label, icon) => html`<a key=${id} href=${link(id ? '/app/' + id : '/app')} aria-current=${at === id ? 'page' : undefined}>${icon && html`<${Icon} n=${icon} />`}${label}</a>`;
+  return html`<nav class="tabs" ref=${ref} aria-label=${t.all}>${state.properties.length > 1 && tab('', t.all)}${state.properties.map(p => tab(p.id, nameOf(p)))}${tab('new', t.add, 'plus')}</nav>`;
+}
+
+export function AllProperties() {
+  const t = env.t.f, T = env.t, list = state.properties.map(p => ({ p, review: review(p.data, p.files), notice: notice(p.data) })).sort(byUrgency);
+  const step = x => (x.review.bad.length ? t.tMissing(`${T.items[x.review.bad[0].key].t}: ${sayStatus(x.review.bad[0], env.lang)}`, x.review.bad.length - 1) : x.review.next ? t.tFine(showDate(x.review.next.date, env.lang)) : t.tNone);
+  return html`<div class="folder one"><section class="paper all"><h1>${t.all}</h1><ul>${list.map(x => html`<li key=${x.p.id}><a href=${link('/app/' + x.p.id)}>
+      <span class="who"><b>${nameOf(x.p)}</b>${x.notice && !x.notice.sent && html`<em>${x.notice.left < 0 ? t.tNoticeOver : t.tNoticeLeft(x.notice.left)}</em>`}</span>
+      <span class="num"><strong>${x.review.ready}</strong> ${t.of(x.review.total)}<span class="meter" aria-hidden="true">${x.review.items.map(i => html`<i class=${i.state}></i>`)}</span></span>
+      <span class="then">${step(x)}</span></a></li>`)}</ul></section></div>`;
+}
+
+export function Folder({ p }) {
+  const r = review(p.data, p.files), n = notice(p.data), live = n && !n.sent, [wish] = useState(state.wish), [open, setOpen] = useState(() => new Set(ITEMS.includes(wish) ? [wish] : r.bad.length ? [r.bad[0].key] : [])), [info, setInfo] = useState(wish === 'details'), [view, setView] = useState(null);
+  const toggle = k => setOpen(o => { const s = new Set(o); if (!s.delete(k)) s.add(k); return s; });
+  const show = k => { setOpen(new Set([k])); requestAnimationFrame(() => { const e = document.getElementById('r-' + k); e?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); e?.querySelector('button')?.focus({ preventScroll: true }); }); };
+  useEffect(() => { state.wish = ''; if (ITEMS.includes(wish)) show(wish); }, []);
+  const after = k => { const i = r.items.findIndex(x => x.key === k), rest = [...r.items.slice(i + 1), ...r.items.slice(0, i)]; return rest.find(x => x.state === 'bad')?.key; };
+  return html`<div class="folder"><div class="paper list"><h1 class="unseen">${nameOf(p)}</h1><${Details} p=${p} open=${info} onToggle=${() => setInfo(!info)} />
+      ${GROUPS.map(g => html`<h2 class="group">${env.t.groups[g.key]}</h2>${g.items.map(k => html`<${Item} key=${p.id + k} p=${p} s=${r.items.find(i => i.key === k)} open=${open.has(k)} onToggle=${() => toggle(k)} next=${after(k)} onNext=${() => show(after(k))} onView=${setView} />`)}`)}</div>
+    <aside class="side">${live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Score} p=${p} r=${r} sent=${!!n?.sent} />${!live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Remind} p=${p} /><${Keep} /></aside>
+    ${view && html`<${Viewer} file=${view} onClose=${() => setView(null)} />`}</div>`;
+}

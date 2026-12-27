@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: fakelos-elegchou
+    runtime: node
+    region: frankfurt
+    plan: free                    # sleeps after 15 minutes without visits; the next visit then waits about a minute
+    buildCommand: npm ci --omit=optional && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_CA
+        sync: false
+      - key: FILE_KEY              # encrypts the uploaded files. Keep a copy: without it they cannot be opened
+        generateValue: true
+      - key: JOB_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: OPERATOR_NAME
+        sync: false

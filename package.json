@@ -1,0 +1,25 @@
+{
+  "name": "fakelos-elegchou",
+  "version": "0.1.0",
+  "description": "Φάκελος Ελέγχου: the inspection file for short-term rentals in Greece",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "test": "node --test --test-reporter=spec \"test/*.test.js\"",
+    "preview": "node scripts/build.js && node scripts/preview.js"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "htm": "^3.1.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "pg": "^8.23.1",
+    "preact": "^10.29.8"
+  }
+}
