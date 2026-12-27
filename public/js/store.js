@@ -1,8 +1,13 @@
 // What the pages show, and where it is kept: on this device, in an account, or nowhere (the example).
-import { ITEMS, MAX_FILES, clean, today } from './rules.js';
+import { unpack } from './backup.js';
+import { DATED, ITEMS, MAX_FILES, clean, today } from './rules.js';
 import { Problem, prepare } from './files.js';
 
 /* ---------- on this device ---------- */
+
+const note = (key, value) => { try { if (value === undefined) return localStorage.getItem(key) || ''; if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* private window */ } return ''; };
+/** The day of the last backup, and whether something changed since. */
+export const backup = { last: () => note('fakelos-backup'), old: () => !!note('fakelos-changed'), done: day => { note('fakelos-backup', day); note('fakelos-changed', ''); } };
 
 /** Keeps things in the browser's database, or in memory when there is none. */
 class Shelf {
@@ -22,7 +27,8 @@ class Shelf {
   }
   all(store) { return this.db ? this.run(store, 'readonly', s => s.getAll()) : Promise.resolve([...this.memory[store].values()]); }
   get(store, id) { return this.db ? this.run(store, 'readonly', s => s.get(id)) : Promise.resolve(this.memory[store].get(id)); }
-  put(store, v) { return this.db ? this.run(store, 'readwrite', s => s.put(v)) : Promise.resolve(this.memory[store].set(v.id, v)); }
+  mark() { if (this.name) note('fakelos-changed', '1'); }
+  put(store, v) { this.mark(); return this.db ? this.run(store, 'readwrite', s => s.put(v)) : Promise.resolve(this.memory[store].set(v.id, v)); }
   del(store, id) { return this.db ? this.run(store, 'readwrite', s => s.delete(id)) : Promise.resolve(this.memory[store].delete(id)); }
 }
 
@@ -36,20 +42,21 @@ export class Device {
     // What was deleted on an earlier visit goes for good now.
     for (const f of files) if (f.gone || !properties.some(p => p.id === f.property && !p.gone)) { await this.shelf.del('files', f.id); await this.shelf.del('bytes', f.id); }
     for (const p of properties) if (p.gone) await this.shelf.del('properties', p.id);
-    return properties.filter(p => !p.gone).sort((a, b) => a.made - b.made).map(p => ({ id: p.id, data: p.data, files: files.filter(f => f.property === p.id && !f.gone).sort((a, b) => a.made - b.made) }));
+    return properties.filter(p => !p.gone).sort((a, b) => a.made - b.made).map(p => ({ id: p.id, origin: p.origin, data: p.data, files: files.filter(f => f.property === p.id && !f.gone).sort((a, b) => a.made - b.made) }));
   }
-  async create(data) { if (this.shelf.db) navigator.storage?.persist?.().catch(() => {}); const p = { id: newId(), data, made: Date.now() }; await this.shelf.put('properties', p); return { id: p.id, data, files: [] }; }
-  async change(id, fn) { const p = await this.shelf.get('properties', id); if (p) await this.shelf.put('properties', fn(p)); }
+  async create(data, origin) { if (this.shelf.db) navigator.storage?.persist?.().catch(() => {}); const p = { id: newId(), origin, data, made: Date.now() }; await this.shelf.put('properties', p); return { id: p.id, origin, data, files: [] }; }
+  async change(id, fn) { this.shelf.mark(); const p = await this.shelf.get('properties', id); if (p) await this.shelf.put('properties', fn(p)); }
   patch(id, changes) { return this.change(id, p => ({ ...p, data: { ...p.data, ...changes } })); }
   remove(id) { return this.change(id, p => ({ ...p, gone: true })); }
   restore(id) { return this.change(id, p => ({ ...p, gone: false })); }
-  async addFile(property, item, { name, mime, bytes, pages }) {
-    const f = { id: newId(), property, item, name, mime, size: bytes.length, pages, at: today(), made: Date.now() };
+  async addFile(property, item, { name, mime, bytes, pages, at }) {
+    const f = { id: newId(), property, item, name, mime, size: bytes.length, pages, at: at || today(), made: Date.now() };
     await this.shelf.put('bytes', { id: f.id, bytes });
     await this.shelf.put('files', f);
     return f;
   }
   async read(f) { const b = await this.shelf.get('bytes', f.id); if (!b) throw new Problem('broken'); return new Uint8Array(b.bytes); }
+  async rewrite(f, bytes) { const x = { ...(await this.shelf.get('files', f.id)), size: bytes.length }; await this.shelf.put('bytes', { id: f.id, bytes }); await this.shelf.put('files', x); return x; }
   async flag(f, gone) { const x = await this.shelf.get('files', f.id); if (x) await this.shelf.put('files', { ...x, gone }); }
   removeFile(f) { return this.flag(f, true); }
   restoreFile(f) { return this.flag(f, false); }
@@ -84,6 +91,7 @@ class Account {
     return f;
   }
   async read(f) { if (!this.bytes.has(f.id)) this.bytes.set(f.id, await call('GET', `/api/files/${f.id}`)); return this.bytes.get(f.id); }
+  async rewrite(f, bytes) { const x = await call('PUT', `/api/files/${f.id}`, bytes); this.bytes.set(f.id, bytes); return x; }
   removeFile(f) { return call('DELETE', `/api/files/${f.id}`); }
   restoreFile(f) { return call('POST', `/api/files/${f.id}/restore`); }
 }
@@ -98,6 +106,8 @@ export const state = {
   ready: false, user: null, properties: [], onDevice: 0, saving: '', busy: [], guess: {}, toast: null,
   wish: '', // the requirement to open next, when a link asked for one
   moving: false, // from this device to the account
+  restore: null, // a backup that was read and waits for a yes
+  install: null, // the browser's offer to install the site
 };
 let place = device;
 
@@ -215,6 +225,62 @@ export async function removeFile(id, f, said) {
   toast(said, async () => { try { await place.restoreFile(f); back(); } catch (e) { oops(e); } });
 }
 export const readFile = f => place.read(f);
+/** Puts new content in the place of a file, for a photo that was turned. */
+export async function rewriteFile(id, f, bytes) {
+  const x = await place.rewrite(f, bytes);
+  swap(id, p => ({ ...p, files: p.files.map(o => (o.id === f.id ? { ...o, size: x.size } : o)) }));
+}
+
+/** Uses a document of another property here too, with its expiry date. */
+export async function copyFile(id, item, from, f) {
+  try {
+    if (find(id).files.length >= MAX_FILES) throw new Problem('many');
+    const g = await place.addFile(id, item, { name: f.name, mime: f.mime, bytes: await place.read(f), pages: f.pages }), key = item + '.until';
+    swap(id, p => ({ ...p, files: [...p.files, g] }));
+    if (DATED.includes(item) && !find(id).data[key] && from.data[key]) patch(id, { [key]: from.data[key] });
+  } catch (e) { oops(e); }
+}
+
+/* ---------- backup ---------- */
+
+const twin = b => b.origin && state.properties.find(p => (p.origin || p.id) === b.origin);
+/** Reads a backup file and shows what is in it. Nothing changes until the person says yes. */
+export async function openBackup(file) {
+  try {
+    const b = await unpack(file);
+    set({ restore: { made: b.made, properties: b.properties.map(p => ({ ...p, old: twin(p)?.id })) } });
+  } catch (e) { oops(e); }
+}
+/** Brings the backup in. A property that is already here is replaced; the old one can be brought back with undo. */
+export async function restoreBackup(said, onStep = () => {}) {
+  const { properties, made: day } = state.restore, was = state.properties, made = [], old = [];
+  await flush();
+  try {
+    for (const b of properties) {
+      onStep(made.length + 1, properties.length);
+      const p = await place.create(b.data, b.origin), files = [];
+      made.push(p.id);
+      for (const f of b.files) files.push(await place.addFile(p.id, f.item, { ...f, bytes: await f.read() }));
+      const next = { ...p, origin: b.origin, files }, before = b.old && find(b.old);
+      if (before) { await place.remove(before.id); old.push(before.id); swap(before.id, () => next); } else set({ properties: [...state.properties, next] });
+    }
+  } catch (e) {
+    for (const id of made) await place.remove(id).catch(() => {});
+    for (const id of old) await place.restore(id).catch(() => {});
+    set({ properties: was, restore: null });
+    return oops(e);
+  }
+  set({ restore: null });
+  if (state.mode === 'device') { set({ onDevice: state.properties.length }); if (state.properties.length === made.length) backup.done(day); }
+  toast(said, async () => {
+    try { for (const id of made) await place.remove(id); for (const id of old) await place.restore(id); set({ properties: was }); if (state.mode === 'device') set({ onDevice: was.length }); } catch (e) { oops(e); }
+  });
+}
+/** Several properties at once, from a pasted list. */
+export async function addMany(rows) {
+  for (const r of rows) if (!(await addProperty({ beds: 1, high: false, ...r }))) return false;
+  return true;
+}
 
 /** Copies what is on this device into the account, one property at a time, and then clears the device. */
 export async function moveToAccount() {

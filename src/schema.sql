@@ -68,8 +68,8 @@ create table if not exists ~counts (
 
 create table if not exists ~meta (key text primary key, value text not null);
 
--- The site connects as the owner of these tables. Nobody else gets in, which
--- matters on Supabase, where other roles share the database.
+-- The site connects as the owner of these tables. Nobody else gets in, also
+-- where other roles share the database.
 alter table ~users enable row level security;
 alter table ~sessions enable row level security;
 alter table ~links enable row level security;

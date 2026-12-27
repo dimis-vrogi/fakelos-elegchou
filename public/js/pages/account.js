@@ -3,6 +3,7 @@ import { env } from '../env.js';
 import { showDate, showSize } from '../text.js';
 import { call, count, moveToAccount, set, start, state, toast } from '../store.js';
 import { Check, Copy, html, useEffect, useState } from '../ui.js';
+import { Backup } from './folder.js';
 
 const say = e => env.t.err[e?.code] || env.t.err.any;
 
@@ -63,6 +64,7 @@ export function Account({ go }) {
   return html`<${Page} title=${t.h}><p><b>${u.email}</b> <button type="button" class="plain" onClick=${async () => { try { await call('POST', '/api/logout'); } catch (e) { return toast(e.code || 'any'); } await start(null); go('/'); }}>${t.out}</button></p>
     <h2>${t.mailH}</h2>${state.config.mail ? html`<${Check} id="u-remind" label=${t.mailOn} on=${u.remind} onChange=${remind} />${!u.verified && html`<p class="soft">${t.verify(u.email)} <button type="button" class="plain" onClick=${async () => { try { await call('POST', '/api/me/verify'); setAgain(t.againOk); } catch (e) { setAgain(say(e)); } }}>${again || t.again}</button></p>`}` : html`<p>${t.mailOff}</p>`}
     <h2>${t.calH}</h2><p>${t.calP}</p><div class="with"><input id="u-cal" readonly value=${u.calendar} aria-label=${t.calH} onFocus=${e => e.target.select()} /><${Copy} text=${u.calendar} t=${env.t} cls="ghost" /></div>
+    <h2>${env.t.f.allCopy}</h2><p>${env.t.f.allCopyP}</p><${Backup} />
     <h2>${t.passH}</h2><form onSubmit=${pw.submit}><${Password} id="u-now" label=${t.passNow} value=${pw.d.now} onInput=${now => pw.put({ now })} /><${Password} id="u-next" label=${t.passNew} hint=${env.t.a.passHint} fresh value=${pw.d.next} onInput=${next => pw.put({ next })} />${pw.error}<button class="ghost" disabled=${pw.busy}>${t.passGo}</button></form>
     <h2>${t.delH}</h2><p>${t.delP}</p>${sure ? html`<form onSubmit=${del.submit}><${Password} id="u-del" label=${t.delPass} value=${del.d.password} onInput=${password => del.put({ password })} />${del.error}<div class="acts"><button class="go" disabled=${del.busy}>${t.delGo}</button><button type="button" class="ghost" onClick=${() => setSure(false)}>${env.t.b.cancel}</button></div></form>` : html`<button type="button" class="plain bad" onClick=${() => setSure(true)}>${t.delGo}</button>`}<//>`;
 }

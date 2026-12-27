@@ -1,5 +1,6 @@
 node_modules/
 public/vendor/
 preview/
+dist/
 .env
 *.log

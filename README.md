@@ -2,14 +2,33 @@
 
 A website that gets short-term rental hosts in Greece ready for an inspection. Each property has a folder with the 12 things the Ministry of Tourism asks for. The host adds documents, photos and expiry dates, sees what is missing, and saves one PDF with everything inside plus a ready reply to the inspection email. In Greek and English.
 
-It works without an account: everything then stays in the visitor's browser. With an account, the folder is saved and opens on any device.
+It is a project of its own. It shares no code, database or settings with any other site.
 
-## Run it on your computer
+## Two editions from the same code
 
-You need Node 22 or newer and PostgreSQL.
+| | Without accounts | With accounts |
+|---|---|---|
+| What it is | Plain files on any web host | A Node server with PostgreSQL |
+| Where a folder lives | Only in the host's own browser | Encrypted in the database |
+| On another device | The host saves a backup file and opens it there | The host logs in |
+| Reminders | In the host's calendar | Calendar and email |
+| Cost on Render | Free | A paid database; the server can stay on the free plan |
+| Settings | `render.yaml` | `render-accounts.yaml` |
+
+Start with the first one. You can move to the second later at the same address: the folders on people's devices stay, and each host can carry theirs into an account.
+
+## Try it on your computer
+
+You need Node 22 or newer.
 
 ```
 npm ci --omit=optional
+npm run try               # the edition without accounts, at http://localhost:4000
+```
+
+With accounts you also need PostgreSQL:
+
+```
 npm run build
 cp .env.example .env      # fill in DATABASE_URL, FILE_KEY and JOB_KEY
 npm run dev               # http://localhost:3000
@@ -17,9 +36,9 @@ npm run dev               # http://localhost:3000
 
 The tables are created on the first start, in a schema of their own.
 
-`npm test` checks the rules. Set `TEST_DATABASE_URL` as well to test the whole server against a database; it only touches the schema `fakelos_test`.
+`npm run build` and then `npm test` check the rules, the backups and the plain-file edition. Set `TEST_DATABASE_URL` as well to test the whole server against a database; it only touches the schema `fakelos_test`.
 
-`npm run preview` writes `preview/`, the same pages without a server, for showing around.
+`npm run preview` writes `preview/`, one page for showing around on claude.ai.
 
 ## Where things are
 
@@ -27,37 +46,28 @@ The tables are created on the first start, in a schema of their own.
 |---|---|
 | `public/js/rules.js` | The 12 requirements and when each one counts as in place |
 | `public/js/text.js` | Every word, in both languages, and the sources of the rules |
-| `public/js/makepdf.js` | The single PDF, the phone sheet and the first-aid label |
+| `public/js/pages/` | The pages |
+| `public/js/makepdf.js` | The single PDF, the phone sheet, the first-aid label and the blank checklist |
 | `public/js/dates.js` | Finds the expiry date in an uploaded PDF |
 | `public/js/store.js` | Keeps the folder on the device or in the account |
-| `src/api.js` | Accounts, properties, files, the admin numbers |
-| `src/jobs.js` | Email reminders, and erasing what was deleted a week ago |
+| `public/js/backup.js` | The backup file |
+| `scripts/static.js`, `scripts/sw.js` | The edition without accounts, and its use without a connection |
+| `src/` | The server of the edition with accounts |
 
 **When a rule changes:** edit `rules.js` and `text.js`, and move `RULES_CHECKED` in `rules.js` to the day you checked. The site shows that date.
 
 ## Put it online
 
-`render.yaml` describes the site for Render. The settings are explained in `.env.example`.
+**Without accounts.** In Render, create a Blueprint from this repository; it reads `render.yaml`. Any other host works too: run `npm run static` and upload `dist/`. Set `SITE_URL` to the address, and `BASE_PATH` if the site does not start at the top of it.
 
-**Database.** Any PostgreSQL works. To share a Supabase project with another site, give this one its own user and schema, so that neither can read the other's tables:
+**Choose the final address before hosts use it.** Browsers tie what a page has kept to its address, so a folder made at one address does not appear at another. Hosts can only carry it over with a backup.
 
-```sql
-create role fakelos_app login password '<a long password>';
-create schema fakelos authorization fakelos_app;
+**With accounts.** Create the Blueprint and choose `render-accounts.yaml`. The settings are explained in `.env.example`. If the address used to be the edition without accounts, nothing else is needed.
+
+The server looks for due reminders every hour while it is awake. On a plan that sleeps, something has to call it once a day: `POST /jobs/daily` with the header `x-job-key: <JOB_KEY>`. A Render cron job can do it:
+
 ```
-
-Use the session pooler's address in `DATABASE_URL`, with the user `fakelos_app.<project ref>`.
-
-**Reminders.** The site looks for due reminders every hour while it is awake. On a plan that sleeps, something has to wake it once a day. In Supabase, turn on `pg_cron` and `pg_net` and run:
-
-```sql
-select cron.schedule('fakelos-daily', '7 7 * * *', $$
-  select net.http_post(
-    url := 'https://<site>/jobs/daily',
-    headers := jsonb_build_object('x-job-key', '<JOB_KEY>', 'content-type', 'application/json'),
-    body := '{}'::jsonb,
-    timeout_milliseconds := 90000)
-$$);
+curl -fsS -X POST -H "x-job-key: $JOB_KEY" https://<site>/jobs/daily
 ```
 
 Emails need a domain of your own and a key from Resend or Brevo. Until then the site says that emails are off, and hosts add the expiry dates to their calendar instead.
@@ -66,7 +76,6 @@ Emails need a domain of your own and a key from Resend or Brevo. Until then the 
 
 - Set `OPERATOR_NAME` and `CONTACT_EMAIL`. The privacy page and the terms need them.
 - Have a lawyer read the privacy page, the terms and the list of requirements.
-- Keep a copy of `FILE_KEY` outside Render.
-- Use a database plan with backups.
+- With accounts: keep a copy of `FILE_KEY` outside Render, and use a database plan with backups.
 
 The site is not connected to the Ministry of Tourism, AADE or Airbnb, and its information is not legal advice.

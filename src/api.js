@@ -91,6 +91,15 @@ const routes = [
     res.writeHead(200, { 'Content-Type': f.mime, 'Content-Length': body.length, 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(f.name).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16))}` });
     res.end(body);
   }],
+  ['PUT', /^\/api\/files\/(\w+)$/, 1, async ({ req, user, id }) => {
+    limit('fl:' + user.id, 300, 60);
+    const body = await readBody(req, MAX_FILE), mime = sniff(body);
+    if (!mime) throw new Fail('type', 415);
+    // Only for a photo that was turned: it keeps its kind, so its size hardly changes.
+    const f = await db.one(`update ~files f set body = $1, size = $2 from ~properties p where p.id = f.property_id and f.id = $3 and p.user_id = $4 and f.deleted_at is null and f.mime = $5 and $2 <= f.size * 2 + 200000 returning ${FILE} as f`, [seal(id, body), body.length, id, user.id, mime]);
+    if (!f) throw new Fail('any', 404);
+    return [f.f];
+  }],
   ['DELETE', /^\/api\/files\/(\w+)$/, 1, async ({ user, id }) => { await flag(user, id, 'now()'); return [null]; }],
   ['POST', /^\/api\/files\/(\w+)\/restore$/, 1, async ({ user, id }) => { await flag(user, id, 'null'); return [null]; }],
 

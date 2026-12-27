@@ -1,26 +1,41 @@
+# The edition without accounts: plain files, free on Render, with no server and no database.
+# Every folder stays on its host's own device. For the edition with accounts see render-accounts.yaml.
 services:
   - type: web
+    runtime: static
     name: fakelos-elegchou
-    runtime: node
-    region: frankfurt
-    plan: free                    # sleeps after 15 minutes without visits; the next visit then waits about a minute
-    buildCommand: npm ci --omit=optional && npm run build
-    startCommand: npm start
-    healthCheckPath: /healthz
+    buildCommand: npm ci --omit=optional && npm run static
+    staticPublishPath: ./dist
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: DATABASE_URL
+      - key: CONTACT_EMAIL        # shown on the privacy page, the terms and the foot of every page
         sync: false
-      - key: DATABASE_CA
+      - key: OPERATOR_NAME        # shown on the privacy page and the terms
         sync: false
-      - key: FILE_KEY              # encrypts the uploaded files. Keep a copy: without it they cannot be opened
-        generateValue: true
-      - key: JOB_KEY
-        generateValue: true
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: CONTACT_EMAIL
-        sync: false
-      - key: OPERATOR_NAME
-        sync: false
+      # With an address of its own, add SITE_URL (https://example.gr) for links and shared previews.
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: same-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /a/*                # the address changes with the content, so browsers may keep these
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

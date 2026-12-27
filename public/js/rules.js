@@ -35,6 +35,8 @@ const count = (min, max) => v => v === null || (Number.isInteger(v) && v >= min 
 const date = v => v === '' || isDate(v);
 const yes = v => typeof v === 'boolean';
 
+const LOG = ['on', 'due', 'ref', 'office', 'sent', 'result', 'resultOn'];
+
 export const FIELDS = {
   name: text(60), ama: text(30), address: text(140), m2: count(1, 5000), beds: count(0, 50), high: yes,
   manager: text(90), phone: text(40), hospital: text(60), taxi: text(60),
@@ -43,6 +45,8 @@ export const FIELDS = {
   'exit.ok': yes, 'phones.ok': yes, 'light.ok': yes, 'height.ok': yes, 'ac.ok': yes,
   kit: v => Array.isArray(v) && v.length <= KIT.length && new Set(v).size === v.length && v.every(k => KIT.includes(k)),
   'notice.on': date, 'notice.due': date, 'notice.ref': text(60), 'notice.office': text(120), 'notice.sent': date,
+  'notice.result': v => ['', 'ok', 'fine'].includes(v), 'notice.resultOn': date,
+  log: v => Array.isArray(v) && v.length <= 20 && v.every(e => e && typeof e === 'object' && !Array.isArray(e) && Object.entries(e).every(([k, x]) => LOG.includes(k) && FIELDS['notice.' + k](x))),
   ...Object.fromEntries(ITEMS.map(k => ['note.' + k, text(300)])),
 };
 
@@ -102,7 +106,19 @@ export function notice(p, now = today()) {
   const on = p['notice.on'];
   if (!on) return null;
   const due = p['notice.due'] || addDays(on, NOTICE_DAYS);
-  return { on, due, own: !!p['notice.due'], left: daysTo(due, now), sent: p['notice.sent'] || '', ref: p['notice.ref'] || '', office: p['notice.office'] || '' };
+  return { on, due, own: !!p['notice.due'], left: daysTo(due, now), sent: p['notice.sent'] || '', ref: p['notice.ref'] || '', office: p['notice.office'] || '', result: p['notice.result'] || '', resultOn: p['notice.resultOn'] || '' };
+}
+
+export const NO_NOTICE = Object.fromEntries(LOG.map(k => ['notice.' + k, '']));
+/** Puts the finished notice into the history and clears the place for the next one. */
+export const nextNotice = p => ({ ...NO_NOTICE, log: [Object.fromEntries(LOG.filter(k => p['notice.' + k]).map(k => [k, p['notice.' + k]])), ...(p.log || [])].slice(0, 20) });
+
+/** After a fine, a violation found within one year costs double. Returns the last day of that year, or null. */
+export function doubleUntil(p, now = today()) {
+  const fines = [{ result: p['notice.result'], resultOn: p['notice.resultOn'] }, ...(p.log || [])].filter(e => e.result === 'fine' && e.resultOn).map(e => e.resultOn).sort();
+  if (!fines.length) return null;
+  const [y, m, d] = fines.at(-1).split('-'), end = isDate(`${+y + 1}-${m}-${d}`) ? `${+y + 1}-${m}-${d}` : `${+y + 1}-02-28`;
+  return end >= now ? end : null;
 }
 
 /** Which properties need attention first: a running notice, then gaps, then what runs out soonest. */

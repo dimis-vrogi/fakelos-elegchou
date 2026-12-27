@@ -57,6 +57,15 @@ async function shrink(file) {
   return toJpeg(canvas);
 }
 
+/** Turns a photo a quarter to the right. */
+export async function turnPhoto(bytes, type) {
+  const img = await decode(new Blob([bytes], { type })), w = img.width || img.naturalWidth, h = img.height || img.naturalHeight, canvas = document.createElement('canvas'), c = canvas.getContext('2d');
+  canvas.width = h; canvas.height = w;
+  c.translate(h, 0); c.rotate(Math.PI / 2); c.drawImage(img, 0, 0);
+  img.close?.();
+  return toJpeg(canvas, 0.9);
+}
+
 /** @returns {{name, mime, bytes, pages, guess}} */
 export async function prepare(file, item) {
   const mime = sniff(new Uint8Array(await file.slice(0, 1100).arrayBuffer()));

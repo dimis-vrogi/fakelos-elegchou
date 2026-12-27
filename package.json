@@ -1,6 +1,6 @@
 {
   "name": "fakelos-elegchou",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Φάκελος Ελέγχου: the inspection file for short-term rentals in Greece",
   "private": true,
   "type": "module",
@@ -8,6 +8,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "static": "node scripts/build.js && node scripts/static.js",
+    "try": "npm run static && node scripts/try.js",
     "build": "node scripts/build.js",
     "start": "node server.js",
     "dev": "node --env-file-if-exists=.env --watch server.js",

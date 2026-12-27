@@ -22,7 +22,7 @@ export function Foot({ config }) {
 }
 
 export function Legal({ which, config }) {
-  const [[h, first], ...rest] = env.t[which](config.contact, config.operator);
+  const [[h, first], ...rest] = env.t[which](config.contact, config.operator, config.accounts);
   return html`<main id="main" class="page"><div class="wrap text"><h1>${h}</h1>${first.map(p => html`<p>${p}</p>`)}${rest.map(([title, list]) => html`<h2>${title}</h2>${list.map(p => html`<p>${p}</p>`)}`)}</div></main>`;
 }
 

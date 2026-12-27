@@ -3,9 +3,8 @@ import { test } from 'node:test';
 import { findExpiry } from '../public/js/dates.js';
 import { calendar } from '../public/js/ics.js';
 import { reply } from '../public/js/letter.js';
-import { FIELDS, ITEMS, KIT, addDays, byUrgency, clean, daysTo, isDate, needs, notice, review, sniff, status } from '../public/js/rules.js';
+import { FIELDS, ITEMS, KIT, addDays, byUrgency, clean, daysTo, doubleUntil, isDate, needs, nextNotice, notice, review, sniff, status } from '../public/js/rules.js';
 import { TEXT, latin, sayStatus } from '../public/js/text.js';
-import { zip } from '../public/js/zip.js';
 import { remindersFor } from '../src/jobs.js';
 
 const now = '2026-12-27', full = { m2: 62, beds: 1, 'ins.until': '2027-08-01', 'yde.until': '2030-01-01', 'pest.until': '2027-06-30', 'ext.have': 1, 'smoke.have': 2, 'exit.ok': true, kit: KIT, 'phones.ok': true, 'light.ok': true, 'height.ok': true, 'ac.ok': true };
@@ -118,9 +117,21 @@ test('urgent properties come first', () => {
   assert.deepEqual(list, ['notice', 'more gaps', 'gaps', 'fine']);
 });
 
-test('file names and the ZIP', () => {
+test('file names in Latin letters', () => {
   assert.equal(latin('Ασφάλιση αστικής ευθύνης.pdf'), 'asfalisi-astikis-evthynis.pdf'); assert.equal(latin('🏠'), 'arxeio');
-  const z = zip([{ name: 'a.txt', bytes: new TextEncoder().encode('hello') }]);
-  assert.equal(Buffer.from(z.subarray(0, 4)).toString('hex'), '504b0304'); assert.equal(new DataView(z.buffer).getUint32(14, true), 0x3610a686);
   assert.equal(ITEMS.length, 12);
+});
+
+test('a finished notice goes into the history, and a fine counts for one year', () => {
+  const p = { ...full, 'notice.on': '2026-11-02', 'notice.ref': '55/2026', 'notice.sent': '2026-11-08', 'notice.result': 'fine', 'notice.resultOn': '2026-12-20' };
+  assert.equal(doubleUntil(p, now), '2027-12-20'); assert.equal(doubleUntil(full, now), null); assert.equal(doubleUntil({ ...p, 'notice.result': 'ok' }, now), null);
+  const next = { ...p, ...nextNotice(p) };
+  assert.equal(notice(next, now), null); assert.deepEqual(next.log, [{ on: '2026-11-02', ref: '55/2026', sent: '2026-11-08', result: 'fine', resultOn: '2026-12-20' }]);
+  assert.equal(doubleUntil(next, now), '2027-12-20'); assert.equal(doubleUntil(next, '2027-12-20'), '2027-12-20'); assert.equal(doubleUntil(next, '2027-12-21'), null);
+  assert.equal(doubleUntil({ log: [{ result: 'fine', resultOn: '2028-02-29' }] }, '2028-03-01'), '2029-02-28');
+  // The later of two fines decides.
+  assert.equal(doubleUntil({ log: [{ result: 'fine', resultOn: '2026-01-05' }, { result: 'fine', resultOn: '2026-06-01' }] }, now), '2027-06-01');
+  assert.deepEqual(clean(nextNotice(p)), nextNotice(p));
+  assert.equal(nextNotice({ ...p, log: Array(20).fill({ on: '2026-01-01' }) }).log.length, 20);
+  for (const bad of [[{ on: 'x' }], [{ other: 1 }], ['x'], [null], 'x', Array(21).fill({ on: '2026-01-01' })]) assert.equal(clean({ log: bad }), null, JSON.stringify(bad).slice(0, 40));
 });

@@ -25,7 +25,7 @@ function Paper({ p, items, lang, onView }) {
 
 export function Send({ p }) {
   const t = env.t.s, d = p.data, r = review(d, p.files), items = r.items.filter(i => i.state !== 'bad'), n = notice(d);
-  const [lang, setLang] = useState('el'), [say, setSay] = useState([]), [busy, setBusy] = useState(false), [view, setView] = useState(null), body = useRef();
+  const [lang, setLang] = useState('el'), [say, setSay] = useState([]), [busy, setBusy] = useState(false), [view, setView] = useState(null), [ready, setReady] = useState(null), body = useRef();
   const mail = useMemo(() => reply(d, p.files, 'el'), [d, p.files]), [text, setText] = useState(mail.body), was = useRef(mail.body);
   // A reply the person has not touched follows the changes in the folder.
   useEffect(() => { if (text === was.current) setText(mail.body); was.current = mail.body; }, [mail.body]);
@@ -35,6 +35,9 @@ export function Send({ p }) {
   const pdf = () => work(async () => {
     const out = await makeFile(p, readFile, { lang, onStep: (a, b) => setSay([t.step(a, b)]) }), no = await keep(fileName(d, '.pdf'), out.bytes, 'application/pdf');
     if (!no) count('pdf');
+    // Phones can hand the finished file straight to the mail app. It takes a press of its own.
+    const file = new File([out.bytes], fileName(d, '.pdf'), { type: 'application/pdf' });
+    if (env.mode !== 'preview' && navigator.canShare?.({ files: [file] })) setReady(file);
     return [no || t.made(out.pages, showSize(out.bytes.length, env.lang)), out.bytes.length > 20 * 1048576 && t.big, ...out.flat.map(t.flat), ...out.skipped.map(t.skip)].filter(Boolean);
   });
   const originals = () => work(async () => {
@@ -42,11 +45,11 @@ export function Send({ p }) {
     for (const f of [...p.files].sort((a, b) => ITEMS.indexOf(a.item) - ITEMS.indexOf(b.item))) {
       const base = `${String(ITEMS.indexOf(f.item) + 1).padStart(2, '0')}-${latin(f.name).replace(/\.(pdf|jpg)$/, '')}`, end = f.mime === 'application/pdf' ? '.pdf' : '.jpg';
       let name = base + end; for (let i = 2; used.has(name); i++) name = `${base}-${i}${end}`;
-      used.add(name); entries.push({ name, bytes: await readFile(f) });
+      used.add(name); entries.push({ name, read: () => readFile(f) });
     }
-    const bytes = zip(entries), no = await keep(fileName(d, '.zip'), bytes, 'application/zip');
+    const file = await zip(entries), no = await keep(fileName(d, '.zip'), file, 'application/zip');
     if (!no) count('zip');
-    return [no || t.zipped(entries.length, showSize(bytes.length, env.lang))];
+    return [no || t.zipped(entries.length, showSize(file.size, env.lang))];
   });
   const lacks = [['ama', env.t.f.ama], ['address', env.t.f.address], ['manager', env.t.f.manager]].filter(([k]) => !d[k]).map(x => x[1]);
 
@@ -57,11 +60,12 @@ export function Send({ p }) {
         ${lacks.length > 0 && html`<p class="soft">${t.lacks(lacks.join(', '))} <a href=${link('/app/' + p.id)} data-open="details">${env.t.b.edit}</a></p>`}
         <button type="button" class="go big" disabled=${busy || !items.length} onClick=${pdf}><${Icon} n="save" />${t.pdf}</button>
         <div class="says" role="status">${say.map(s => html`<p>${s}</p>`)}</div>
+        ${ready && !busy && html`<button type="button" class="ghost" onClick=${() => navigator.share({ files: [ready], title: mail.subject, text }).catch(() => {})}><${Icon} n="send" />${t.share}</button><small>${t.shareP}</small>`}
         ${env.lang === 'en' && html`<div class="field"><label for="s-lang">${t.lang}</label><select id="s-lang" value=${lang} onChange=${e => setLang(e.target.value)}>${['el', 'en'].map(l => html`<option value=${l}>${t.langs[l]}</option>`)}</select></div>`}
         ${p.files.length > 0 && html`<button type="button" class="ghost" disabled=${busy} onClick=${originals}><${Icon} n="save" />${t.zip}</button><small>${t.zipP}</small>`}</section>
       <section class="paper letter"><h2>${t.mailH}</h2><p>${t.mailP}</p><textarea id="s-mail" lang="el" ref=${body} rows="14" aria-label=${t.mailH} value=${text} onInput=${e => setText(e.target.value)}></textarea>
         <div class="acts"><${Copy} text=${() => text} t=${env.t} cls="go" onDone=${() => count('letter')} /><a class="ghost" href=${`mailto:?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(text)}`}><${Icon} n="mail" />${t.mailTo}</a></div>
         ${env.lang === 'en' && html`<details class="more"><summary>${t.mailEn}</summary><p class="pre">${reply(d, p.files, 'en').body}</p></details>`}</section>
       ${n && html`<section class="paper">${n.sent ? html`<p>${t.sentOk(showDate(n.sent, env.lang, 'long'))}</p>` : html`<button type="button" class="ghost" onClick=${() => { patch(p.id, { 'notice.sent': today() }); toast(t.sentOk(showDate(today(), env.lang, 'long'))); }}><${Icon} n="tick" />${t.sent}</button>`}</section>`}
-    </aside>${view && html`<${Viewer} file=${view} onClose=${() => setView(null)} />`}</div>`;
+    </aside>${view && html`<${Viewer} file=${view} property=${p.id} onClose=${() => setView(null)} />`}</div>`;
 }

@@ -54,11 +54,11 @@ const el = {
   l: {
     h1: 'Όλα όσα ζητά ο έλεγχος για το Airbnb σας, σε έναν φάκελο',
     sub: 'Το Υπουργείο Τουρισμού ειδοποιεί με email και ζητά τα δικαιολογητικά. Εδώ τα μαζεύετε από πριν, βλέπετε τι λείπει και στέλνετε ένα PDF.',
-    go: 'Φτιάξτε τον φάκελό σας', mine: 'Ανοίξτε τον φάκελό σας', ex: 'Δείτε ένα παράδειγμα', free: 'Ξεκινάτε αμέσως, χωρίς λογαριασμό.',
+    go: 'Φτιάξτε τον φάκελό σας', mine: 'Ανοίξτε τον φάκελό σας', ex: 'Δείτε ένα παράδειγμα', free: 'Ξεκινάτε αμέσως, χωρίς λογαριασμό.', stays: 'Χωρίς λογαριασμό. Τα έγγραφα μένουν στη συσκευή σας.',
     cover: 'Περιεχόμενα', coverNote: 'Παράδειγμα με φανταστικό ακίνητο',
     planH: 'Όταν έρθει το email, έχετε τουλάχιστον 10 ημέρες',
     plan: [['Γράφετε πότε ήρθε', 'Η σελίδα μετρά αντίστροφα και βάζει πρώτα όσα λείπουν.'], ['Συμπληρώνετε τα κενά', 'Φωτογραφίζετε με το κινητό ή ανεβάζετε PDF. Αν το έγγραφο γράφει λήξη, σας την προτείνει.'], ['Στέλνετε τον φάκελο', 'Ένα PDF με όλα τα έγγραφα μέσα και μια έτοιμη απάντηση για το email.']],
-    rulesH: 'Τι ελέγχουν', rulesP: 'Δώδεκα πράγματα για κάθε ακίνητο. Ισχύουν από την 1η Οκτωβρίου 2025.',
+    rulesH: 'Τι ελέγχουν', rulesP: 'Δώδεκα πράγματα για κάθε ακίνητο. Ισχύουν από την 1η Οκτωβρίου 2025.', list: 'Τυπώστε τη λίστα',
     finesH: 'Τι κοστίζει μια παράβαση', fines: [['€5.000', 'Την πρώτη φορά, ακόμα κι αν λείπει ένα μόνο'], ['€10.000', 'Αν βρεθεί παράβαση ξανά μέσα σε έναν χρόνο'], ['€20.000', 'Για κάθε επόμενη ίδια παράβαση']],
     newsH: 'Τι αλλάζει', news: 'Στις 10 Δεκεμβρίου 2026 έγινε γνωστό ότι το Υπουργείο ετοιμάζει απόφαση που θα επιτρέπει πρόστιμο και χωρίς επίσκεψη, όταν η παράβαση φαίνεται από τα έγγραφα. Δεν έχει δημοσιευτεί ακόμα.', newsLink: 'Διαβάστε το δημοσίευμα',
     faqH: 'Ερωτήσεις',
@@ -66,10 +66,11 @@ const el = {
       ['Είναι επίσημη σελίδα;', 'Όχι. Είναι ανεξάρτητο εργαλείο και δεν συνδέεται με το Υπουργείο Τουρισμού, την ΑΑΔΕ ή την Airbnb. Οι πληροφορίες δεν είναι νομική συμβουλή.'],
       ['Πού μένουν τα έγγραφά μου;', 'Χωρίς λογαριασμό, μόνο στη συσκευή σας. Με λογαριασμό, κρυπτογραφημένα σε βάση δεδομένων στην Ευρωπαϊκή Ένωση. Τα διαγράφετε όποτε θέλετε.'],
       ['Τι γίνεται αν μου λείπει κάτι;', 'Ο φάκελος το δείχνει πρώτο. Το PDF γράφει μόνο όσα έχετε, οπότε δεν δηλώνει κάτι που λείπει.'],
-      ['Έχω πολλά ακίνητα. Γίνεται;', 'Ναι. Κάθε ακίνητο έχει τη δική του καρτέλα και μια λίστα δείχνει ποιο χρειάζεται προσοχή.'],
+      ['Έχω πολλά ακίνητα. Γίνεται;', 'Ναι. Επικολλάτε τη λίστα σας από το Excel, κάθε ακίνητο παίρνει τη δική του καρτέλα και βλέπετε ποιο χρειάζεται προσοχή.'],
       ['Έρχονται οι ελεγκτές χωρίς προειδοποίηση;', 'Ο νόμος προβλέπει ενημέρωση τουλάχιστον 10 ημέρες πριν. Ο ελεγκτής πρέπει να έχει υπηρεσιακή ταυτότητα και γραπτή εντολή ελέγχου.'],
       ['Ποιος πληρώνει το πρόστιμο;', 'Ο διαχειριστής του ακινήτου. Πρόστιμο υπάρχει και όταν κάποιος δεν επιτρέπει την είσοδο στους ελεγκτές.'],
     ],
+    onDevice: 'Μόνο στη συσκευή σας. Δεν ανεβαίνουν πουθενά, ούτε σε εμάς. Κρατήστε ένα αντίγραφο, γιατί ο browser μπορεί να τα σβήσει. Με αυτό τα ανοίγετε κι από άλλη συσκευή.',
     srcH: 'Από πού προέρχονται οι κανόνες',
     src: [['Νόμος 5170/2025, άρθρο 3', LINKS.law, 'Προδιαγραφές, προειδοποίηση και πρόστιμα'], ['Εγκύκλιος 19567/2025', LINKS.circular, 'Υπουργείο Τουρισμού, 25 Σεπτεμβρίου 2025'], ['bnbnews.gr, 10 Δεκεμβρίου 2026', LINKS.news, 'Οι πρώτοι έλεγχοι και η νέα απόφαση']],
     checked: d => `Τελευταίος έλεγχος των κανόνων: ${d}.`,
@@ -95,6 +96,13 @@ const el = {
     next: t => `Επόμενο: ${t}`, first: 'Πρώτα αυτά', sentOn: d => `Στάλθηκε στις ${d}`, noticeNew: 'Νέα ειδοποίηση', noticeOff: 'Διαγραφή ειδοποίησης',
     send: 'Δείτε και στείλτε τον φάκελο', remindH: 'Υπενθυμίσεις', remindCal: 'Βάλτε τις λήξεις στο ημερολόγιό σας, με υπενθύμιση 30 και 7 ημέρες πριν.', remindMail: 'Σας γράφουμε email 30 και 7 ημέρες πριν λήξει κάτι, και την ημέρα που λήγει.', cal: 'Προσθήκη στο ημερολόγιο', noDates: 'Συμπληρώστε μια ημερομηνία λήξης για να βγει υπενθύμιση.',
     keepH: 'Μην τον χάσετε', keepP: 'Ο φάκελος μένει μόνο σε αυτή τη συσκευή και ο browser μπορεί να τον σβήσει. Με λογαριασμό μένει αποθηκευμένος και τον ανοίγετε από παντού.', keep: 'Αποθήκευση σε λογαριασμό',
+    copyH: 'Κρατήστε αντίγραφο', copyP: 'Ο φάκελος μένει μόνο σε αυτή τη συσκευή και ο browser μπορεί να τον σβήσει. Με ένα αντίγραφο τον ανοίγετε ξανά, κι από άλλη συσκευή.', copyApple: 'Αυτός ο browser μπορεί να σβήσει τον φάκελο αν δεν τον ανοίξετε για 7 ημέρες. Με ένα αντίγραφο τον ανοίγετε ξανά, κι από άλλη συσκευή.', copyIcon: 'Ο φάκελος μένει μόνο σε αυτή τη συσκευή. Με ένα αντίγραφο τον ανοίγετε ξανά αν την αλλάξετε ή τη χάσετε.', copyLast: d => `Τελευταίο αντίγραφο: ${d}.`, copyOld: 'Έχετε κάνει αλλαγές από τότε.',
+    homeH: 'Για να μη σβήνει στο iPhone', home: ['Αποθηκεύστε ένα αντίγραφο.', 'Πατήστε «Κοινή χρήση» και μετά «Προσθήκη στην οθόνη Αφετηρίας».', 'Ανοίξτε τη σελίδα από το νέο εικονίδιο και ανοίξτε εκεί το αντίγραφο.'], install: 'Εγκατάσταση ως εφαρμογή', installP: 'Ανοίγει από δικό της εικονίδιο, και χωρίς σύνδεση.', backup: 'Αποθήκευση αντιγράφου', open: 'Άνοιγμα αντιγράφου', allCopy: 'Αντίγραφο', allCopyP: 'Ένα αρχείο με όλα τα ακίνητα και τα έγγραφά τους.',
+    restoreP: (n, d) => `${n === 1 ? 'Βρήκα 1 ακίνητο' : `Βρήκα ${n} ακίνητα`}${d ? ` σε αντίγραφο της ${d}` : ''}.`, restoreNew: 'Θα προστεθεί', restoreOld: 'Θα αντικαταστήσει αυτό που έχετε εδώ', restoreGo: 'Άνοιγμα', opening: (a, b) => `Ακίνητο ${a} από ${b}…`, restored: n => (n === 1 ? 'Το ακίνητο άνοιξε.' : `Άνοιξαν ${n} ακίνητα.`), filesN: n => many(n, 'αρχείο', 'αρχεία'),
+    manyH: 'Έχετε πολλά ακίνητα;', manyP: 'Αντιγράψτε τις γραμμές από το Excel και επικολλήστε τις εδώ. Στήλες: όνομα, ΑΜΑ, διεύθυνση, τ.μ., υπνοδωμάτια.', manyGo: n => (n === 1 ? 'Προσθήκη 1 ακινήτου' : `Προσθήκη ${n} ακινήτων`), manyNone: 'Δεν βρήκα ακίνητα σε αυτό το κείμενο.', manyHere: 'υπάρχει ήδη', haveH: 'Έχετε αντίγραφο;', haveP: 'Ανοίξτε το για να συνεχίσετε από άλλη συσκευή.', find: 'Αναζήτηση ακινήτου', findNone: 'Κανένα ακίνητο δεν ταιριάζει.',
+    other: 'Από άλλο ακίνητο', otherP: 'Ποιο έγγραφο ισχύει κι εδώ;', turn: 'Περιστροφή',
+    askH: 'Τι απάντησαν;', askOk: 'Όλα εντάξει', askFine: 'Πρόστιμο', okSaid: 'Έκλεισε χωρίς πρόστιμο.', fineOn: 'Πότε σας κοινοποιήθηκε το πρόστιμο;', double: d => `Αν βρεθεί παράβαση ξανά έως ${d}, το πρόστιμο διπλασιάζεται.`, past: 'Προηγούμενες ειδοποιήσεις', pastOn: d => `Ειδοποίηση ${d}`, pastSent: d => `στάλθηκε ${d}`, pastNot: 'δεν σημειώθηκε ότι στάλθηκε', pastOk: 'χωρίς πρόστιμο', pastFine: d => `πρόστιμο ${d}`.trim(),
+    visit: 'Αν έρθει ελεγκτής στο ακίνητο', visitList: ['Ζητήστε την υπηρεσιακή ταυτότητα και τη γραπτή εντολή ελέγχου. Η εντολή γράφει αριθμό, ημερομηνία, το όνομα του ελεγκτή και τα δικά σας στοιχεία.', 'Δείξτε τα έγγραφα και αφήστε τον να δει τον χώρο. Αν αρνηθείτε την είσοδο, το πρόστιμο είναι €5.000.', 'Μαζί μπορεί να έρθουν υπάλληλοι της ΑΑΔΕ για φορολογικό έλεγχο. Χρειάζονται δική τους εντολή.', 'Κρατήστε το PDF στο κινητό σας και έναν τυπωμένο φάκελο στο ακίνητο.'],
     exampleBar: 'Παράδειγμα με φανταστικά στοιχεία. Δοκιμάστε ό,τι θέλετε, δεν αποθηκεύεται.', exampleGo: 'Φτιάξτε τον δικό σας', previewBar: 'Προεπισκόπηση για εσάς. Ό,τι γράφετε μένει σε αυτόν τον browser.',
     moveH: n => `Έχετε ${many(n, 'ακίνητο', 'ακίνητα')} σε αυτή τη συσκευή.`, move: 'Μεταφορά στον λογαριασμό', moveNo: 'Διαγραφή από τη συσκευή', moving: 'Μεταφορά…',
     tProp: 'Ακίνητο', tReady: 'Έτοιμα', tNext: 'Επόμενο βήμα', tNoticeLeft: n => `Έλεγχος σε ${many(n, 'ημέρα', 'ημέρες')}`, tNoticeOver: 'Η προθεσμία πέρασε', tMissing: (t, n) => (n ? `${t} και ${n} ακόμα` : t), tFine: d => `Επόμενη λήξη ${d}`, tNone: 'Όλα έτοιμα',
@@ -105,6 +113,7 @@ const el = {
     gaps: n => (n === 1 ? 'Λείπει 1 ακόμα. Το PDF γράφει μόνο όσα έχετε.' : `Λείπουν ${n} ακόμα. Το PDF γράφει μόνο όσα έχετε.`), none: 'Δεν λείπει τίποτα.', empty: 'Δεν υπάρχει ακόμα κάτι έτοιμο για τον φάκελο.',
     pdf: 'Αποθήκευση PDF', making: 'Ετοιμάζεται το PDF…', step: (a, b) => `Έγγραφο ${a} από ${b}…`, made: (n, s) => `Έτοιμο: ${many(n, 'σελίδα', 'σελίδες')}, ${s}.`, big: 'Πολλά email δεν δέχονται συνημμένα πάνω από 20 MB. Αν δεν φύγει, στείλτε τα πρωτότυπα σε δύο email.', flat: n => `Το «${n}» είναι κλειδωμένο για επεξεργασία, γι' αυτό μπήκε ως εικόνα.`, skip: n => `Το «${n}» δεν μπήκε στο PDF. Στείλτε το χωριστά.`, declined: 'Το αρχείο δεν αποθηκεύτηκε.', noSave: 'Από εδώ δεν γίνεται αποθήκευση αρχείου.',
     lang: 'Γλώσσα του PDF', langs: { el: 'Ελληνικά, για τον έλεγχο', en: 'Αγγλικά, για εσάς' },
+    share: 'Αποστολή του PDF', shareP: 'Με email ή μήνυμα, από το κινητό σας.',
     zip: 'Πρωτότυπα σε ZIP', zipP: 'Τα αρχεία όπως τα ανεβάσατε. Στείλτε τα κι αυτά αν έχουν ψηφιακή υπογραφή, γιατί στο ενιαίο PDF η υπογραφή δεν ελέγχεται.',
     mailH: 'Η απάντηση στο email', mailP: 'Διαβάστε τη, διορθώστε ό,τι θέλετε και επικολλήστε τη στην απάντησή σας.', mailTo: 'Άνοιγμα στο email', mailEn: 'Τι γράφει, στα αγγλικά',
     sent: 'Το έστειλα σήμερα', sentOk: d => `Σημειώθηκε ότι στάλθηκε στις ${d}.`,
@@ -114,6 +123,7 @@ const el = {
   p: {
     title: 'Φάκελος ελέγχου ακινήτου βραχυχρόνιας μίσθωσης', basis: 'Στοιχεία για τις προδιαγραφές του άρθρου 3 του ν. 5170/2025 και της εγκυκλίου 19567/2025 του Υπουργείου Τουρισμού.',
     prop: 'Ακίνητο', ama: 'Αριθμός Μητρώου Ακινήτου (ΑΜΑ)', address: 'Διεύθυνση', manager: 'Διαχειριστής', phone: 'Τηλέφωνο', size: 'Μικτή επιφάνεια', beds: 'Υπνοδωμάτια', ref: 'Σχετική ειδοποίηση', to: 'Προς', made: 'Ημερομηνία', alt: 'Υψόμετρο', altV: '600 μ. ή πιο ψηλά',
+    list: 'Λίστα ελέγχου για βραχυχρόνια μίσθωση', listP: 'Τι ζητά ο έλεγχος του Υπουργείου Τουρισμού σε κάθε ακίνητο.', listFor: 'Ακίνητο', listOn: 'Ημερομηνία', kitH: 'Στο φαρμακείο',
     contents: 'Περιεχόμενα', page: 'Σελίδα', pageOf: (a, b) => `Σελίδα ${a} από ${b}`, dated: d => `από ${d}`,
     valid: d => `Σε ισχύ έως ${d}`, filed: 'Επισυνάπτεται', done: 'Υπάρχει στο ακίνητο', exempt: 'Δεν απαιτείται, υψόμετρο 600 μ. ή πιο ψηλά', count: (a, b) => `${a} στο ακίνητο, ${b === 1 ? 'απαιτείται' : 'απαιτούνται'} ${b}`, kit: 'Πλήρες, με επιγραφή στα ελληνικά και στα αγγλικά', light: 'Πληρούνται τα ελάχιστα ποσοστά', height: 'Σε όλους τους χώρους κύριας χρήσης', phones: 'Αναρτημένος κατάλογος στο ακίνητο',
     sheet: 'Τηλέφωνα έκτακτης ανάγκης', sheetEn: 'Emergency numbers', label: 'ΠΡΩΤΕΣ ΒΟΗΘΕΙΕΣ', labelEn: 'FIRST AID KIT', where: 'Βρίσκεστε εδώ / You are here',
@@ -146,7 +156,7 @@ const el = {
 
   err: {
     any: 'Κάτι δεν πήγε καλά. Δοκιμάστε ξανά.', net: 'Δεν υπάρχει σύνδεση. Δοκιμάστε ξανά.', email: 'Γράψτε ένα σωστό email.', short: 'Ο κωδικός θέλει τουλάχιστον 10 χαρακτήρες.', taken: 'Υπάρχει ήδη λογαριασμός με αυτό το email. Συνδεθείτε.', wrong: 'Λάθος email ή κωδικός.', pass: 'Ο κωδικός δεν είναι σωστός.', slow: 'Πολλές προσπάθειες. Δοκιμάστε ξανά σε λίγα λεπτά.', link: 'Ο σύνδεσμος έληξε ή χρησιμοποιήθηκε. Ζητήστε νέο.', auth: 'Συνδεθείτε ξανά για να συνεχίσετε.',
-    big: 'Το αρχείο είναι πάνω από 10 MB. Στείλτε ένα μικρότερο.', type: 'Δεν ανοίγει αυτός ο τύπος αρχείου. Ανεβάστε PDF, JPG ή PNG.', locked: 'Το PDF ζητά κωδικό για να ανοίξει. Αποθηκεύστε το χωρίς κωδικό και ανεβάστε το ξανά.', broken: 'Το αρχείο δεν ανοίγει. Μήπως είναι χαλασμένο;', many: 'Φτάσατε το όριο των 60 αρχείων για αυτό το ακίνητο.', space: 'Δεν χωράει άλλο αρχείο στον λογαριασμό σας. Διαγράψτε κάποιο παλιό.', full: 'Ο χώρος του site γέμισε. Δοκιμάστε ξανά αύριο.', props: 'Φτάσατε το όριο των ακινήτων.', device: 'Η συσκευή δεν έχει χώρο για το αρχείο.',
+    big: 'Το αρχείο είναι πάνω από 10 MB. Στείλτε ένα μικρότερο.', type: 'Δεν ανοίγει αυτός ο τύπος αρχείου. Ανεβάστε PDF, JPG ή PNG.', locked: 'Το PDF ζητά κωδικό για να ανοίξει. Αποθηκεύστε το χωρίς κωδικό και ανεβάστε το ξανά.', broken: 'Το αρχείο δεν ανοίγει. Μήπως είναι χαλασμένο;', many: 'Φτάσατε το όριο των 60 αρχείων για αυτό το ακίνητο.', space: 'Δεν χωράει άλλο αρχείο στον λογαριασμό σας. Διαγράψτε κάποιο παλιό.', full: 'Ο χώρος του site γέμισε. Δοκιμάστε ξανά αύριο.', props: 'Φτάσατε το όριο των ακινήτων.', device: 'Η συσκευή δεν έχει χώρο για το αρχείο.', backup: 'Αυτό το αρχείο δεν είναι αντίγραφο του φακέλου, ή είναι χαλασμένο.', newer: 'Το αντίγραφο έγινε με νεότερη έκδοση. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
   },
 
   mail: {
@@ -155,20 +165,20 @@ const el = {
   },
   ics: { ends: (t, p) => `Λήγει: ${t}, ${p}`, due: p => `Προθεσμία ελέγχου, ${p}`, name: 'Φάκελος Ελέγχου' },
 
-  privacy: (c, who) => [
+  privacy: (c, who, accounts) => [
     ['Απόρρητο', [`Ισχύει από 27 Δεκεμβρίου 2026.${who ? ` Υπεύθυνος επεξεργασίας: ${who}.` : ''}${c ? ` Επικοινωνία: ${c}.` : ''}`]],
-    ['Χωρίς λογαριασμό', ['Ό,τι γράφετε και ανεβάζετε μένει στον browser της συσκευής σας. Δεν στέλνεται σε εμάς. Σβήνει αν καθαρίσετε τα δεδομένα του browser, και μερικοί browser τα σβήνουν μόνοι τους αν λείψετε καιρό.']],
-    ['Με λογαριασμό', ['Αποθηκεύουμε το email σας, τον κωδικό σας σε μορφή που δεν διαβάζεται, τα στοιχεία των ακινήτων και τα αρχεία που ανεβάζετε. Τα χρειαζόμαστε για να σας δίνουμε την υπηρεσία που ζητήσατε.', 'Τα αρχεία κρυπτογραφούνται πριν αποθηκευτούν. Η βάση δεδομένων (Supabase) και η σελίδα (Render) λειτουργούν σε κέντρα δεδομένων στην Ευρωπαϊκή Ένωση. Οι δύο εταιρείες επεξεργάζονται τα δεδομένα για λογαριασμό μας.', 'Από τις φωτογραφίες αφαιρούνται αυτόματα η τοποθεσία και τα στοιχεία της κάμερας.']],
-    ['Τι δεν κάνουμε', ['Δεν πουλάμε και δεν δίνουμε τα στοιχεία σας σε τρίτους. Δεν στέλνουμε τίποτα στο Υπουργείο, στην ΑΑΔΕ ή στην Airbnb. Δεν υπάρχουν διαφημίσεις ούτε cookies παρακολούθησης, μόνο ένα cookie για να μένετε συνδεδεμένοι.', 'Μετράμε πόσες φορές χρησιμοποιείται κάθε λειτουργία, χωρίς να ξέρουμε από ποιον.']],
-    ['Πόσο τα κρατάμε', ['Όσο έχετε λογαριασμό. Ένα αρχείο ή ακίνητο που διαγράφετε σβήνει οριστικά σε 7 ημέρες. Αν διαγράψετε τον λογαριασμό, σβήνουν όλα αμέσως.']],
-    ['Τα δικαιώματά σας', ['Μπορείτε να δείτε, να διορθώσετε, να κατεβάσετε και να διαγράψετε τα στοιχεία σας μέσα από τη σελίδα. Για οτιδήποτε άλλο, γράψτε μας. Μπορείτε επίσης να απευθυνθείτε στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (dpa.gr).']],
+    [accounts ? 'Χωρίς λογαριασμό' : 'Τα στοιχεία σας', ['Ό,τι γράφετε και προσθέτετε μένει στον browser της συσκευής σας. Δεν στέλνεται σε εμάς. Σβήνει αν καθαρίσετε τα δεδομένα του browser, και μερικοί browser τα σβήνουν μόνοι τους αν λείψετε καιρό.', ...(accounts ? [] : ['Από τις φωτογραφίες αφαιρούνται αυτόματα η τοποθεσία και τα στοιχεία της κάμερας. Το PDF και το αντίγραφο φτιάχνονται στη συσκευή σας και πηγαίνουν όπου τα στείλετε εσείς.', 'Η εταιρεία που φιλοξενεί τη σελίδα (Render) βλέπει τη διεύθυνση IP σας όταν την ανοίγετε, όπως σε κάθε ιστοσελίδα.'])]],
+    ...(!accounts ? [] : [['Με λογαριασμό', ['Αποθηκεύουμε το email σας, τον κωδικό σας σε μορφή που δεν διαβάζεται, τα στοιχεία των ακινήτων και τα αρχεία που ανεβάζετε. Τα χρειαζόμαστε για να σας δίνουμε την υπηρεσία που ζητήσατε.', 'Τα αρχεία κρυπτογραφούνται πριν αποθηκευτούν. Η σελίδα και η βάση δεδομένων φιλοξενούνται στη Render, σε κέντρο δεδομένων στην Ευρωπαϊκή Ένωση. Η εταιρεία επεξεργάζεται τα δεδομένα για λογαριασμό μας.', 'Από τις φωτογραφίες αφαιρούνται αυτόματα η τοποθεσία και τα στοιχεία της κάμερας.']]]),
+    ['Τι δεν κάνουμε', accounts ? ['Δεν πουλάμε και δεν δίνουμε τα στοιχεία σας σε τρίτους. Δεν στέλνουμε τίποτα στο Υπουργείο, στην ΑΑΔΕ ή στην Airbnb. Δεν υπάρχουν διαφημίσεις ούτε cookies παρακολούθησης. Υπάρχουν μόνο ένα cookie για να μένετε συνδεδεμένοι και ένα για τη γλώσσα.', 'Μετράμε πόσες φορές χρησιμοποιείται κάθε λειτουργία, χωρίς να ξέρουμε από ποιον.'] : ['Δεν βλέπουμε τα έγγραφά σας και δεν στέλνουμε τίποτα στο Υπουργείο, στην ΑΑΔΕ ή στην Airbnb. Δεν υπάρχουν διαφημίσεις, cookies ή μετρήσεις επισκεψιμότητας.']],
+    ...(!accounts ? [] : [['Πόσο τα κρατάμε', ['Όσο έχετε λογαριασμό. Ένα αρχείο ή ακίνητο που διαγράφετε σβήνει οριστικά σε 7 ημέρες. Αν διαγράψετε τον λογαριασμό, σβήνουν όλα αμέσως.']]]),
+    ['Τα δικαιώματά σας', [accounts ? 'Μπορείτε να δείτε, να διορθώσετε, να κατεβάσετε και να διαγράψετε τα στοιχεία σας μέσα από τη σελίδα. Για οτιδήποτε άλλο, γράψτε μας.' : 'Δεν κρατάμε στοιχεία σας, άρα μόνο εσείς τα βλέπετε, τα αλλάζετε και τα σβήνετε, στη συσκευή σας.', 'Μπορείτε επίσης να απευθυνθείτε στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (dpa.gr).']],
   ],
-  terms: (c, who) => [
+  terms: (c, who, accounts) => [
     ['Όροι χρήσης', [`Ισχύουν από 27 Δεκεμβρίου 2026.${who ? ` Η υπηρεσία παρέχεται από: ${who}.` : ''}${c ? ` Επικοινωνία: ${c}.` : ''}`]],
     ['Τι κάνει η σελίδα', ['Σας βοηθά να μαζέψετε και να στείλετε τα δικαιολογητικά για έλεγχο βραχυχρόνιας μίσθωσης. Δεν είναι νομική συμβουλή και δεν συνδέεται με το Υπουργείο Τουρισμού, την ΑΑΔΕ ή την Airbnb.', 'Ελέγχουμε τους κανόνες, αλλά αλλάζουν. Αν η ειδοποίησή σας ζητά κάτι διαφορετικό, ακολουθήστε την ειδοποίηση.']],
-    ['Τι κάνετε εσείς', ['Εσείς ευθύνεστε για όσα δηλώνετε και για το αν τα έγγραφα είναι γνήσια και σε ισχύ. Εσείς στέλνετε τον φάκελο στην υπηρεσία και κρατάτε τα πρωτότυπα.', 'Ανεβάζετε μόνο έγγραφα που έχετε δικαίωμα να χρησιμοποιείτε και κρατάτε τον κωδικό σας για εσάς.']],
-    ['Διαθεσιμότητα', ['Η υπηρεσία είναι σε δοκιμαστική λειτουργία και μπορεί να διακοπεί για λίγο. Κρατήστε αντίγραφα των εγγράφων σας. Οι υπενθυμίσεις βοηθούν, αλλά οι προθεσμίες είναι δική σας ευθύνη.']],
-    ['Τέλος χρήσης', ['Διαγράφετε τον λογαριασμό σας όποτε θέλετε. Μπορούμε να κλείσουμε λογαριασμό που χρησιμοποιείται για παράνομο σκοπό. Ισχύει το ελληνικό δίκαιο.']],
+    ['Τι κάνετε εσείς', ['Εσείς ευθύνεστε για όσα δηλώνετε και για το αν τα έγγραφα είναι γνήσια και σε ισχύ. Εσείς στέλνετε τον φάκελο στην υπηρεσία και κρατάτε τα πρωτότυπα.', accounts ? 'Ανεβάζετε μόνο έγγραφα που έχετε δικαίωμα να χρησιμοποιείτε και κρατάτε τον κωδικό σας για εσάς.' : 'Χρησιμοποιείτε μόνο έγγραφα που έχετε δικαίωμα να χρησιμοποιείτε.']],
+    ['Διαθεσιμότητα', ['Η υπηρεσία είναι σε δοκιμαστική λειτουργία και μπορεί να διακοπεί για λίγο. ' + (accounts ? '' : 'Ο φάκελος υπάρχει μόνο στη συσκευή σας και δεν μπορούμε να τον επαναφέρουμε. ') + 'Κρατήστε αντίγραφα των εγγράφων σας. Οι υπενθυμίσεις βοηθούν, αλλά οι προθεσμίες είναι δική σας ευθύνη.']],
+    accounts ? ['Τέλος χρήσης', ['Διαγράφετε τον λογαριασμό σας όποτε θέλετε. Μπορούμε να κλείσουμε λογαριασμό που χρησιμοποιείται για παράνομο σκοπό. Ισχύει το ελληνικό δίκαιο.']] : ['Δίκαιο', ['Ισχύει το ελληνικό δίκαιο.']],
   ],
 };
 
@@ -218,11 +228,11 @@ const en = {
   l: {
     h1: 'Everything an Airbnb inspection in Greece asks for, in one file',
     sub: 'The Ministry of Tourism writes by email and asks for your paperwork. Collect it here in advance, see what’s missing and send one PDF.',
-    go: 'Start your file', mine: 'Open your file', ex: 'See an example', free: 'You start right away, no account needed.',
+    go: 'Start your file', mine: 'Open your file', ex: 'See an example', free: 'You start right away, no account needed.', stays: 'No account. Your documents stay on your device.',
     cover: 'Contents', coverNote: 'Example with an invented property',
     planH: 'When the email arrives, you have at least 10 days',
     plan: [['Enter when it arrived', 'The page counts down and puts what’s missing first.'], ['Fill the gaps', 'Take photos with your phone or upload PDFs. If a document shows an expiry date, the page suggests it.'], ['Send the file', 'One PDF with every document inside, and a ready reply in Greek.']],
-    rulesH: 'What they check', rulesP: 'Twelve things for each property. In force since 1 October 2025.',
+    rulesH: 'What they check', rulesP: 'Twelve things for each property. In force since 1 October 2025.', list: 'Print the list',
     finesH: 'What a violation costs', fines: [['€5,000', 'The first time, even if only one thing is missing'], ['€10,000', 'If a violation is found again within a year'], ['€20,000', 'For each further repeat of the same violation']],
     newsH: 'What is changing', news: 'On 10 December 2026 it was reported that the Ministry is preparing a decision that would allow fines without a visit, when the documents show the violation. It hasn’t been published yet.', newsLink: 'Read the report (in Greek)',
     faqH: 'Questions',
@@ -230,10 +240,11 @@ const en = {
       ['Is this an official site?', 'No. It’s an independent tool and isn’t connected to the Ministry of Tourism, the tax authority (AADE) or Airbnb. The information isn’t legal advice.'],
       ['Where are my documents kept?', 'Without an account, only on your device. With an account, encrypted in a database in the European Union. You can delete them whenever you like.'],
       ['What if something is missing?', 'The file shows it first. The PDF lists only what you have, so it never claims something that’s missing.'],
-      ['I have several properties. Does that work?', 'Yes. Each property has its own tab, and a list shows which one needs attention.'],
+      ['I have several properties. Does that work?', 'Yes. You paste your list from Excel, each property gets its own tab, and you see which one needs attention.'],
       ['Do inspectors come without warning?', 'The law requires at least 10 days’ notice. The inspector must carry an official ID and a written inspection order.'],
       ['Who pays the fine?', 'The property’s manager. There is also a fine for refusing to let inspectors in.'],
     ],
+    onDevice: 'Only on your device. They aren’t uploaded anywhere, not even to us. Keep a backup, because the browser may erase them. It also opens them on another device.',
     srcH: 'Where the rules come from',
     src: [['Law 5170/2025, article 3', LINKS.law, 'Standards, notice and fines (in Greek)'], ['Circular 19567/2025', LINKS.circular, 'Ministry of Tourism, 25 September 2025 (in Greek)'], ['bnbnews.gr, 10 December 2026', LINKS.news, 'The first inspections and the coming decision (in Greek)']],
     checked: d => `Rules last checked: ${d}.`,
@@ -259,6 +270,13 @@ const en = {
     next: t => `Next: ${t}`, first: 'Do these first', sentOn: d => `Sent on ${d}`, noticeNew: 'New notice', noticeOff: 'Delete the notice',
     send: 'Check and send the file', remindH: 'Reminders', remindCal: 'Add the expiry dates to your calendar, with a reminder 30 and 7 days before.', remindMail: 'We email you 30 and 7 days before something expires, and on the day.', cal: 'Add to calendar', noDates: 'Enter an expiry date to get a reminder.',
     keepH: 'Don’t lose it', keepP: 'This file is only on this device, and the browser may erase it. With an account it stays saved and opens anywhere.', keep: 'Save to an account',
+    copyH: 'Keep a backup', copyP: 'This file is only on this device, and the browser may erase it. With a backup you can open it again, on another device too.', copyApple: 'This browser may erase the file if you don’t open it for 7 days. With a backup you can open it again, also on another device.', copyIcon: 'The file stays only on this device. With a backup you can open it again if you change or lose the device.', copyLast: d => `Last backup: ${d}.`, copyOld: 'You have made changes since.',
+    homeH: 'How to stop an iPhone erasing it', home: ['Save a backup.', 'Tap “Share” and then “Add to Home Screen”.', 'Open the page from its new icon and open the backup there.'], install: 'Install as an app', installP: 'It opens from its own icon, and without a connection.', backup: 'Save a backup', open: 'Open a backup', allCopy: 'Backup', allCopyP: 'One file with every property and its documents.',
+    restoreP: (n, d) => `Found ${many(n, 'property', 'properties')}${d ? ` in a backup of ${d}` : ''}.`, restoreNew: 'Will be added', restoreOld: 'Will replace the one you have here', restoreGo: 'Open', opening: (a, b) => `Property ${a} of ${b}…`, restored: n => (n === 1 ? 'The property is open.' : `${n} properties are open.`), filesN: n => many(n, 'file', 'files'),
+    manyH: 'Do you have many properties?', manyP: 'Copy the rows from Excel and paste them here. Columns: name, AMA number, address, m², bedrooms.', manyGo: n => `Add ${many(n, 'property', 'properties')}`, manyNone: 'I found no properties in this text.', manyHere: 'already here', haveH: 'Do you have a backup?', haveP: 'Open it to carry on from another device.', find: 'Find a property', findNone: 'No property matches.',
+    other: 'From another property', otherP: 'Which document applies here too?', turn: 'Rotate',
+    askH: 'What did they answer?', askOk: 'All in order', askFine: 'A fine', okSaid: 'Closed without a fine.', fineOn: 'When were you notified of the fine?', double: d => `If a violation is found again by ${d}, the fine doubles.`, past: 'Earlier notices', pastOn: d => `Notice of ${d}`, pastSent: d => `sent on ${d}`, pastNot: 'not marked as sent', pastOk: 'no fine', pastFine: d => (d ? `fine on ${d}` : 'a fine'),
+    visit: 'If an inspector comes to the property', visitList: ['Ask for the official ID and the written inspection order. The order shows a number, a date, the inspector’s name and your details.', 'Show the documents and let them see the space. If you refuse entry, the fine is €5,000.', 'AADE staff may come along for a tax check. They need an order of their own.', 'Keep the PDF on your phone and a printed file in the property.'],
     exampleBar: 'Example with invented details. Try anything, nothing is saved.', exampleGo: 'Start your own', previewBar: 'A preview for you. What you type stays in this browser.',
     moveH: n => `You have ${many(n, 'property', 'properties')} on this device.`, move: 'Move to the account', moveNo: 'Delete from the device', moving: 'Moving…',
     tProp: 'Property', tReady: 'Ready', tNext: 'Next step', tNoticeLeft: n => `Inspection in ${many(n, 'day', 'days')}`, tNoticeOver: 'The deadline has passed', tMissing: (t, n) => (n ? `${t} and ${n} more` : t), tFine: d => `Next expiry ${d}`, tNone: 'All ready',
@@ -269,6 +287,7 @@ const en = {
     gaps: n => (n === 1 ? '1 item is still missing. The PDF lists only what you have.' : `${n} items are still missing. The PDF lists only what you have.`), none: 'Nothing is missing.', empty: 'Nothing is ready for the file yet.',
     pdf: 'Save PDF', making: 'Preparing the PDF…', step: (a, b) => `Document ${a} of ${b}…`, made: (n, s) => `Ready: ${many(n, 'page', 'pages')}, ${s}.`, big: 'Many mailboxes refuse attachments over 20 MB. If it won’t go, send the originals in two emails.', flat: n => `“${n}” is locked for editing, so it went in as a picture.`, skip: n => `“${n}” isn’t in the PDF. Send it separately.`, declined: 'The file wasn’t saved.', noSave: 'Files can’t be saved from here.',
     lang: 'Language of the PDF', langs: { el: 'Greek, for the inspectors', en: 'English, for you' },
+    share: 'Send the PDF', shareP: 'By email or message, from your phone.',
     zip: 'Originals as a ZIP', zipP: 'The files as you uploaded them. Send these too if they carry a digital signature, because it can’t be checked inside the single PDF.',
     mailH: 'Your reply to the email', mailP: 'It’s in Greek, for the inspectors. Change what you like and paste it into your reply.', mailTo: 'Open in email', mailEn: 'What it says in English',
     sent: 'I sent it today', sentOk: d => `Marked as sent on ${d}.`,
@@ -278,6 +297,7 @@ const en = {
   p: {
     title: 'Inspection file for a short-term rental property', basis: 'Evidence for the standards in article 3 of Law 5170/2025 and Ministry of Tourism circular 19567/2025.',
     prop: 'Property', ama: 'Property registration number (AMA)', address: 'Address', manager: 'Manager', phone: 'Phone', size: 'Gross area', beds: 'Bedrooms', ref: 'Notice', to: 'To', made: 'Date', alt: 'Altitude', altV: '600 m or higher',
+    list: 'Short-term rental inspection checklist', listP: 'What a Ministry of Tourism inspection in Greece asks for in each property.', listFor: 'Property', listOn: 'Date', kitH: 'In the first-aid kit',
     contents: 'Contents', page: 'Page', pageOf: (a, b) => `Page ${a} of ${b}`, dated: d => `of ${d}`,
     valid: d => `In force until ${d}`, filed: 'Attached', done: 'In the property', exempt: 'Not required, altitude 600 m or higher', count: (a, b) => `${a} in the property, ${b} required`, kit: 'Complete, labelled in Greek and English', light: 'Meets the minimum percentages', height: 'In every primary-use room', phones: 'List on display in the property',
     sheet: 'Τηλέφωνα έκτακτης ανάγκης', sheetEn: 'Emergency numbers', label: 'ΠΡΩΤΕΣ ΒΟΗΘΕΙΕΣ', labelEn: 'FIRST AID KIT', where: 'Βρίσκεστε εδώ / You are here',
@@ -310,7 +330,7 @@ const en = {
 
   err: {
     any: 'Something went wrong. Try again.', net: 'There’s no connection. Try again.', email: 'Enter a valid email address.', short: 'The password needs at least 10 characters.', taken: 'There’s already an account with that email. Log in.', wrong: 'Wrong email or password.', pass: 'That password isn’t right.', slow: 'Too many attempts. Try again in a few minutes.', link: 'This link has expired or was already used. Ask for a new one.', auth: 'Log in again to continue.',
-    big: 'The file is over 10 MB. Upload a smaller one.', type: 'This type of file can’t be opened. Upload a PDF, JPG or PNG.', locked: 'This PDF asks for a password. Save it without one and upload it again.', broken: 'The file won’t open. It may be damaged.', many: 'You’ve reached the limit of 60 files for this property.', space: 'Your account is full. Delete an old file first.', full: 'The site is out of space. Try again tomorrow.', props: 'You’ve reached the limit of properties.', device: 'There’s no space on this device for the file.',
+    big: 'The file is over 10 MB. Upload a smaller one.', type: 'This type of file can’t be opened. Upload a PDF, JPG or PNG.', locked: 'This PDF asks for a password. Save it without one and upload it again.', broken: 'The file won’t open. It may be damaged.', many: 'You’ve reached the limit of 60 files for this property.', space: 'Your account is full. Delete an old file first.', full: 'The site is out of space. Try again tomorrow.', props: 'You’ve reached the limit of properties.', device: 'There’s no space on this device for the file.', backup: 'This file isn’t a backup of the inspection file, or it’s damaged.', newer: 'This backup was made with a newer version. Reload the page and try again.',
   },
 
   mail: {
@@ -319,20 +339,20 @@ const en = {
   },
   ics: { ends: (t, p) => `Expires: ${t}, ${p}`, due: p => `Inspection deadline, ${p}`, name: 'Inspection File' },
 
-  privacy: (c, who) => [
+  privacy: (c, who, accounts) => [
     ['Privacy', [`In force from 27 December 2026.${who ? ` Data controller: ${who}.` : ''}${c ? ` Contact: ${c}.` : ''}`]],
-    ['Without an account', ['What you type and upload stays in your device’s browser. It isn’t sent to us. It’s gone if you clear the browser’s data, and some browsers erase it by themselves if you stay away for a while.']],
-    ['With an account', ['We store your email, your password in a form that can’t be read, the details of your properties and the files you upload. We need them to provide the service you asked for.', 'Files are encrypted before they’re stored. The database (Supabase) and the site (Render) run in data centres in the European Union. Both companies process the data on our behalf.', 'The location and camera details are removed from photos automatically.']],
-    ['What we don’t do', ['We don’t sell your details or pass them to others. We send nothing to the Ministry, AADE or Airbnb. There are no ads or tracking cookies, only one cookie that keeps you logged in.', 'We count how many times each feature is used, without knowing by whom.']],
-    ['How long we keep it', ['As long as you have an account. A file or property you delete is erased for good after 7 days. If you delete the account, everything is erased at once.']],
-    ['Your rights', ['You can see, correct, download and delete your details on the site. For anything else, write to us. You can also contact the Hellenic Data Protection Authority (dpa.gr).']],
+    [accounts ? 'Without an account' : 'Your details', ['What you type and add stays in your device’s browser. It isn’t sent to us. It’s gone if you clear the browser’s data, and some browsers erase it by themselves if you stay away for a while.', ...(accounts ? [] : ['The location and camera details are removed from photos automatically. The PDF and the backup are made on your device and go only where you send them.', 'The company that hosts the site (Render) sees your IP address when you open it, as with any website.'])]],
+    ...(!accounts ? [] : [['With an account', ['We store your email, your password in a form that can’t be read, the details of your properties and the files you upload. We need them to provide the service you asked for.', 'Files are encrypted before they’re stored. The site and its database run at Render, in a data centre in the European Union. The company processes the data on our behalf.', 'The location and camera details are removed from photos automatically.']]]),
+    ['What we don’t do', accounts ? ['We don’t sell your details or pass them to others. We send nothing to the Ministry, AADE or Airbnb. There are no ads or tracking cookies. There is only one cookie that keeps you logged in and one for the language.', 'We count how many times each feature is used, without knowing by whom.'] : ['We don’t see your documents, and we send nothing to the Ministry, AADE or Airbnb. There are no ads, cookies or visitor statistics.']],
+    ...(!accounts ? [] : [['How long we keep it', ['As long as you have an account. A file or property you delete is erased for good after 7 days. If you delete the account, everything is erased at once.']]]),
+    ['Your rights', [accounts ? 'You can see, correct, download and delete your details on the site. For anything else, write to us.' : 'We hold no details about you, so only you see, change and erase them, on your device.', 'You can also contact the Hellenic Data Protection Authority (dpa.gr).']],
   ],
-  terms: (c, who) => [
+  terms: (c, who, accounts) => [
     ['Terms of use', [`In force from 27 December 2026.${who ? ` The service is provided by: ${who}.` : ''}${c ? ` Contact: ${c}.` : ''}`]],
     ['What the site does', ['It helps you collect and send the paperwork for a short-term rental inspection. It isn’t legal advice and isn’t connected to the Ministry of Tourism, AADE or Airbnb.', 'We check the rules, but they change. If your notice asks for something different, follow the notice.']],
-    ['What you do', ['You are responsible for what you declare and for whether the documents are genuine and in force. You send the file to the authority and keep the originals.', 'Upload only documents you have the right to use, and keep your password to yourself.']],
-    ['Availability', ['The service is in a trial phase and may stop for short periods. Keep copies of your documents. Reminders help, but the deadlines are your responsibility.']],
-    ['Ending use', ['You can delete your account at any time. We may close an account used for an unlawful purpose. Greek law applies.']],
+    ['What you do', ['You are responsible for what you declare and for whether the documents are genuine and in force. You send the file to the authority and keep the originals.', accounts ? 'Upload only documents you have the right to use, and keep your password to yourself.' : 'Use only documents you have the right to use.']],
+    ['Availability', ['The service is in a trial phase and may stop for short periods. ' + (accounts ? '' : 'Your file exists only on your device, and we can’t bring it back. ') + 'Keep copies of your documents. Reminders help, but the deadlines are your responsibility.']],
+    accounts ? ['Ending use', ['You can delete your account at any time. We may close an account used for an unlawful purpose. Greek law applies.']] : ['Law', ['Greek law applies.']],
   ],
 };
 

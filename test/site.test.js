@@ -79,9 +79,17 @@ test('files come back as they went in, and the database cannot read them', { ski
   await p.go('POST', `/api/files/${f.data.id}/restore`); assert.equal((await p.go('GET', '/api/me')).data.properties[0].files.length, 1);
 });
 
+test('a turned photo takes the place of the old one', { skip }, async () => {
+  const p = await signUp('turn@example.com'), { data: { id } } = await p.go('POST', '/api/properties', { name: 'x' }), jpg = n => Buffer.concat([Buffer.from('ffd8ffe000104a4649460001', 'hex'), Buffer.alloc(n, 7), Buffer.from('ffd9', 'hex')]), { data: f } = await upload(p, id, 'ext', 'a.jpg', jpg(3000));
+  const r = await p.go('PUT', `/api/files/${f.id}`, jpg(3500));
+  assert.equal(r.status, 200); assert.equal(r.data.size, jpg(3500).length); assert.deepEqual([r.data.id, r.data.name, r.data.item], [f.id, 'a.jpg', 'ext']);
+  assert.ok((await p.go('GET', `/api/files/${f.id}`)).bytes.equals(jpg(3500)));
+  assert.equal((await p.go('PUT', `/api/files/${f.id}`, PDF)).status, 404, 'a photo stays a photo'); assert.equal((await p.go('PUT', `/api/files/${f.id}`, jpg(400000))).status, 404, 'and about as big'); assert.equal((await p.go('PUT', `/api/files/${f.id}`, Buffer.from('words'))).status, 415);
+});
+
 test('nobody reaches what belongs to someone else', { skip }, async () => {
   const a = await signUp('mine@example.com'), b = await signUp('other@example.com'), { data: { id } } = await a.go('POST', '/api/properties', { name: 'secret' }), { data: f } = await upload(a, id);
-  for (const [m, path, body] of [['PATCH', `/api/properties/${id}`, { name: 'taken' }], ['DELETE', `/api/properties/${id}`], ['POST', `/api/properties/${id}/restore`], ['GET', `/api/files/${f.id}`], ['DELETE', `/api/files/${f.id}`], ['POST', `/api/files/${f.id}/restore`]]) assert.equal((await b.go(m, path, body)).status, 404, `${m} ${path}`);
+  for (const [m, path, body] of [['PATCH', `/api/properties/${id}`, { name: 'taken' }], ['DELETE', `/api/properties/${id}`], ['POST', `/api/properties/${id}/restore`], ['GET', `/api/files/${f.id}`], ['PUT', `/api/files/${f.id}`, PDF], ['DELETE', `/api/files/${f.id}`], ['POST', `/api/files/${f.id}/restore`]]) assert.equal((await b.go(m, path, body)).status, 404, `${m} ${path}`);
   assert.equal((await upload(b, id)).status, 404);
   assert.equal((await person().go('GET', `/api/files/${f.id}`)).status, 401);
   assert.equal((await b.go('GET', '/api/me')).data.properties.length, 0);
@@ -162,6 +170,7 @@ test('pages, their language and their headers', { skip }, async () => {
   const p = await signUp('xss@example.com'); await p.go('POST', '/api/properties', { name: '</script><img src=x onerror=alert(1)>' });
   assert.doesNotMatch((await p.go('GET', '/app')).data, /<img src=x/);
   assert.equal((await person().go('GET', '/healthz')).data, 'ok'); assert.match((await person().go('GET', '/sitemap.xml')).data, /http:\/\/site\.test\/en/);
+  assert.match((await person().go('GET', '/sw.js')).data, /unregister/);
 });
 
 test('the site\'s own files, and nothing around them', { skip }, async () => {

@@ -1,0 +1,36 @@
+# The edition with accounts: a server and a database of its own. Choose this file when you create the Blueprint.
+databases:
+  - name: fakelos-db
+    region: frankfurt
+    plan: 0.1c-256mb              # the smallest paid plan. Render deletes free databases after 30 days
+    databaseName: fakelos
+    ipAllowList: []               # only reachable from Render
+
+services:
+  - type: web
+    runtime: node
+    name: fakelos-elegchou
+    region: frankfurt
+    plan: free                    # sleeps after 15 minutes without visits; the next visit then waits about a minute
+    buildCommand: npm ci --omit=optional && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fakelos-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "off"              # the address above stays inside Render's own network
+      - key: FILE_KEY             # encrypts the uploaded files. Keep a copy: without it they cannot be opened
+        generateValue: true
+      - key: JOB_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: OPERATOR_NAME
+        sync: false

@@ -1,21 +1,17 @@
-import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { brotliCompress, constants, gzip } from 'node:zlib';
+import { POLICY, files } from './assets.js';
 import { config } from './config.js';
+
+export { scripts, version } from './assets.js';
 
 /** An answer that is not a success. code is a key of err in public/js/text.js. */
 export class Fail extends Error {
   constructor(code, status = 400) { super(code); this.code = code; this.status = status; }
 }
 
-const CSP = [
-  "default-src 'none'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self'", "font-src 'self' data:", "img-src 'self' blob: data:",
-  "connect-src 'self'", "worker-src 'self'", "manifest-src 'self'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
-].join('; ');
-
 export function guard(res) {
-  res.setHeader('Content-Security-Policy', CSP);
+  res.setHeader('Content-Security-Policy', POLICY + "; frame-ancestors 'none'");
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'same-origin');
@@ -79,19 +75,6 @@ export async function send(req, res, status, type, body, headers = {}) {
 export const json = (req, res, data, status = 200, headers) => send(req, res, status, 'application/json; charset=utf-8', JSON.stringify(data), headers);
 
 /* ---------- the files of public/, under an address that changes when they change ---------- */
-
-const KINDS = { js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', ttf: 'font/ttf', pfb: 'application/octet-stream', wasm: 'application/wasm', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json' };
-const root = new URL('../public/', import.meta.url), files = new Map(), hash = createHash('sha256');
-for (const f of readdirSync(root, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => `${f.parentPath}/${f.name}`.slice(root.pathname.length).replace(/^\/+/, '')).sort()) {
-  const type = KINDS[f.split('.').pop()];
-  if (!type) continue;
-  const body = readFileSync(new URL(f, root));
-  files.set(f, { body, type, packed: {} });
-  hash.update(f).update(body);
-}
-export const version = hash.digest('hex').slice(0, 10);
-/** The scripts that every page needs. The browser fetches them together instead of one after the other. */
-export const scripts = [...files.keys()].filter(f => /^js\/(?!example)/.test(f) || /^vendor\/(preact|hooks|htm)\.js$/.test(f));
 
 export async function asset(req, res, path, forever) {
   const f = files.get(path);

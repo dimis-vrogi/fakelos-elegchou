@@ -1,5 +1,5 @@
 // Builds the one PDF in the browser: cover with contents, phone sheet, then every document and photo.
-import { DOCS, ITEMS, notice, review, today } from './rules.js';
+import { DOCS, GROUPS, ITEMS, KIT, RULES_CHECKED, notice, review, today } from './rules.js';
 import { TEXT, sayProof, showDate } from './text.js';
 import { Problem, drawPage, openPdf, toJpeg } from './files.js';
 
@@ -214,5 +214,35 @@ export async function makeFile(property, read, { lang = 'el', onStep = () => {} 
 export async function makeSheet(p, which, lang = 'el') {
   const T = TEXT[lang], k = await start(lang, which === 'label' ? T.p.label : T.p.sheet), pg = A4(k);
   if (which === 'label') kitLabel(k, pg, T); else sheet(k, pg, p, T);
+  return k.doc.save();
+}
+
+/** The empty checklist on paper: what to look for on a walk through the property. */
+export async function makeList(lang = 'el') {
+  const T = TEXT[lang], t = T.p, k = await start(lang, t.list), pages = [A4(k)];
+  let y = H - 58;
+  const pg = () => pages.at(-1), box = (x, top, size) => pg().drawRectangle({ x, y: top - size + 2, width: size, height: size, borderColor: k.ink, borderWidth: 1.2, color: k.white });
+  const room = need => { if (y - need < 56) { pages.push(A4(k)); y = H - M; } };
+  pg().drawRectangle({ x: 0, y: H - 14, width: W, height: 14, color: k.sea });
+  pg().drawText(t.list, { x: M, y, size: 22, font: k.b, color: k.ink }); y -= 19;
+  pg().drawText(t.listP, { x: M, y, size: 10.5, font: k.f, color: k.soft }); y -= 26;
+  [[t.listFor, M, 300], [t.listOn, M + 320, 179]].forEach(([label, x, wide]) => { pg().drawText(label, { x, y, size: 10, font: k.f, color: k.soft }); const w = k.f.widthOfTextAtSize(label, 10) + 8; pg().drawLine({ start: { x: x + w, y: y - 2 }, end: { x: x + wide, y: y - 2 }, thickness: 0.8, color: k.soft }); });
+  y -= 14;
+  for (const g of GROUPS) {
+    room(70); y -= 20; pg().drawText(T.groups[g.key], { x: M, y, size: 13, font: k.b, color: k.sea }); y -= 8;
+    for (const key of g.items) {
+      const it = T.items[key], rule = wrap(k.f, it.rule, 10, W - 2 * M - 26);
+      room(30 + rule.length * 13); pg().drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.6, color: k.line }); y -= 16;
+      box(M, y + 9, 13); pg().drawText(it.t, { x: M + 24, y, size: 11.5, font: k.b, color: k.ink });
+      for (const l of rule) { y -= 13; pg().drawText(l, { x: M + 24, y, size: 10, font: k.f, color: k.ink }); }
+      if (key === 'aid') {
+        y -= 5; const wide = (W - 2 * M - 24) / 2, rows = Math.ceil(KIT.length / 2), sides = [KIT.slice(0, rows), KIT.slice(rows)], from = y; let low = y;
+        sides.forEach((side, i) => { y = from; for (const part of side) { const lines = wrap(k.f, T.kit[part], 9, wide - 22); y -= 12; box(M + 24 + i * wide, y + 7, 9); lines.forEach((l, j) => { if (j) y -= 11; pg().drawText(l, { x: M + 38 + i * wide, y, size: 9, font: k.f, color: k.ink }); }); } low = Math.min(low, y); });
+        y = low;
+      }
+      y -= 10;
+    }
+  }
+  pages.forEach((p, i) => foot(k, p, `${T.l.src[0][0]}. ${T.l.src[1][0]}. ${T.l.checked(showDate(RULES_CHECKED, lang, 'long'))}`, t.pageOf(i + 1, pages.length)));
   return k.doc.save();
 }

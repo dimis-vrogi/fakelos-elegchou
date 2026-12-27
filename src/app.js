@@ -23,6 +23,9 @@ async function answer(req, res) {
   const kept = path.match(/^\/a\/(\w+)\/(.+)$/);
   if (kept) return asset(req, res, decodeURIComponent(kept[2]), kept[1] === version);
   if (/^\/(share-(el|en)\.png|icon-(180|192|512)\.png|site\.webmanifest)$/.test(path)) return asset(req, res, path.slice(1), false);
+  // The edition of plain files leaves a worker in the browser for use without a connection. If this address
+  // used to be that edition, this retires the worker, because pages with an account must not stay in its cache.
+  if (path === '/sw.js') return send(req, res, 200, 'text/javascript; charset=utf-8', "addEventListener('install',()=>skipWaiting());addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.map(n=>caches.delete(n)))).then(()=>registration.unregister())))");
   if (path === '/favicon.ico') return asset(req, res, 'icon.svg', false);
   if (path === '/robots.txt') return send(req, res, 200, 'text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${config.url}/sitemap.xml\n`);
   if (path === '/sitemap.xml') return send(req, res, 200, 'application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/en', '/privacy', '/terms'].map(p => `<url><loc>${config.url}${p}</loc></url>`).join('')}</urlset>\n`);

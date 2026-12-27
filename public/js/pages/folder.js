@@ -2,11 +2,13 @@
 import { env, link } from '../env.js';
 import { calendar, dates } from '../ics.js';
 import { makeSheet } from '../makepdf.js';
-import { COUNTED, DATED, DOCS, GROUPS, ITEMS, KIT, byUrgency, needs, notice, review, today } from '../rules.js';
+import { pack } from '../backup.js';
+import { parseList } from '../paste.js';
+import { COUNTED, DATED, DOCS, GROUPS, ITEMS, KIT, NO_NOTICE, byUrgency, doubleUntil, needs, nextNotice, notice, review, today } from '../rules.js';
 import { saveFile } from '../save.js';
-import { addFiles, addProperty, clearDevice, count, dropGuess, forget, leaveExample, moveToAccount, patch, removeFile, removeProperty, retry, state, toast } from '../store.js';
+import { addFiles, addMany, addProperty, backup, clearDevice, copyFile, count, dropGuess, forget, leaveExample, moveToAccount, openBackup, patch, readFile, removeFile, removeProperty, restoreBackup, retry, set, state, toast } from '../store.js';
 import { latin, sayStatus, showDate, showSize } from '../text.js';
-import { Check, Field, Icon, Mark, Stepper, html, useEffect, useRef, useState } from '../ui.js';
+import { Check, Dialog, Field, Icon, Mark, Stepper, html, useEffect, useMemo, useRef, useState } from '../ui.js';
 import { Viewer } from './viewer.js';
 
 const nameOf = p => p.data.name || env.t.f.unnamed;
@@ -33,8 +35,46 @@ export function NewProperty({ go }) {
     const p = await addProperty({ ...d, ...(last?.manager && { manager: last.manager }), ...(last?.phone && { phone: last.phone }) });
     if (p) { count('start'); go('/app/' + p.id); }
   };
-  return html`<form class="paper first" onSubmit=${make}><h1>${t.newH}</h1><p>${t.newP}</p><${Basics} d=${d} set=${c => setD(x => ({ ...x, ...c }))} first />
-    <button class="go big" type="submit">${t.create}</button></form>`;
+  return html`<div class="folder"><form class="paper first" onSubmit=${make}><h1>${t.newH}</h1><p>${t.newP}</p><${Basics} d=${d} set=${c => setD(x => ({ ...x, ...c }))} first />
+    <button class="go big" type="submit">${t.create}</button></form>
+    <aside class="side"><section class="paper"><h2>${t.manyH}</h2><${Many} go=${go} /></section><section class="paper"><h2>${t.haveH}</h2><p>${t.haveP}</p><${OpenBackup} /></section></aside></div>`;
+}
+
+/** For managers: rows pasted from Excel become properties. */
+function Many({ go }) {
+  const t = env.t.f, [text, setText] = useState(''), rows = useMemo(() => parseList(text), [text]), here = r => !!r.ama && state.properties.some(p => p.data.ama === r.ama), fresh = rows.filter(r => !here(r));
+  const add = async () => { if (await addMany(fresh)) { count('start'); go('/app'); } };
+  return html`<p>${t.manyP}</p><textarea id="many" rows="5" aria-label=${t.manyH} value=${text} onInput=${e => setText(e.target.value)}></textarea>
+    ${text.trim() && !rows.length && html`<p class="error" role="status">${t.manyNone}</p>`}
+    ${rows.length > 0 && html`<ul class="rows">${rows.map(r => html`<li><b>${r.name || t.unnamed}</b><small>${[r.ama && `${t.ama} ${r.ama}`, r.address, r.m2 && t.m2N(r.m2), typeof r.beds === 'number' && t.bedsN(r.beds), here(r) && t.manyHere].filter(Boolean).join(', ')}</small></li>`)}</ul>${fresh.length > 0 && html`<button type="button" class="go" onClick=${add}>${t.manyGo(fresh.length)}</button>`}`}`;
+}
+
+/* ---------- backup ---------- */
+
+const OpenBackup = () => html`<label class="ghost pickfile"><${Icon} n="open" />${env.t.f.open}<input type="file" aria-label=${env.t.f.open} onChange=${e => { const f = e.target.files[0]; e.target.value = ''; if (f) openBackup(f); }} /></label>`;
+
+export function Backup() {
+  const t = env.t.f, [busy, setBusy] = useState(''), last = state.mode === 'device' && backup.last();
+  const save = async () => {
+    setBusy(env.t.saving.busy);
+    try {
+      // Its own ending, because some browsers unpack a .zip as soon as it arrives. The preview may only save endings that claude.ai knows.
+      const ok = await saveFile(`fakelos-antigrafo-${today()}.${env.mode === 'preview' ? 'zip' : 'fakelos'}`, await pack(state.properties, readFile, (a, b) => setBusy(env.t.s.step(a, b))), 'application/octet-stream');
+      if (!ok) toast(ok === null ? env.t.s.noSave : env.t.s.declined);
+      else if (state.mode === 'device') backup.done(today());
+    } catch (e) { if (!e.code) console.error(e); toast(e.code || 'any'); }
+    setBusy('');
+  };
+  return html`${(busy || last) && html`<small role="status">${busy || `${t.copyLast(showDate(last, env.lang))} ${backup.old() ? t.copyOld : ''}`}</small>`}<div class="acts"><button type="button" class="ghost" disabled=${!!busy || !state.properties.length} onClick=${save}><${Icon} n="save" />${t.backup}</button><${OpenBackup} /></div>`;
+}
+
+/** Shows what is in a backup before anything changes. */
+export function Restore({ go }) {
+  const t = env.t.f, { made, properties } = state.restore, [busy, setBusy] = useState('');
+  const bring = async () => { const n = properties.length; await restoreBackup(t.restored(n), (a, b) => setBusy(t.opening(a, b))); if (state.properties.length) go('/app'); };
+  return html`<${Dialog} title=${t.open} t=${env.t} onClose=${() => !busy && set({ restore: null })}><div class="ask"><p>${t.restoreP(properties.length, made && showDate(made, env.lang, 'long'))}</p>
+    <ul class="rows">${properties.map(p => html`<li><b>${p.data.name || t.unnamed}</b><small>${t.filesN(p.files.length)}. ${p.old ? t.restoreOld : t.restoreNew}.</small></li>`)}</ul>
+    <div class="acts"><button type="button" class="go" disabled=${!!busy} onClick=${bring}>${t.restoreGo}</button><button type="button" class="ghost" disabled=${!!busy} onClick=${() => set({ restore: null })}>${env.t.b.cancel}</button><span class="soft" role="status">${busy}</span></div></div><//>`;
 }
 
 function Details({ p, open, onToggle }) {
@@ -47,13 +87,15 @@ function Details({ p, open, onToggle }) {
 /* ---------- one requirement ---------- */
 
 function Files({ p, item, onView }) {
-  const t = env.t.f, files = p.files.filter(f => f.item === item), busy = state.busy.filter(b => b.property === p.id && b.item === item), [over, setOver] = useState(false), guess = state.guess[p.id + item];
+  const t = env.t.f, files = p.files.filter(f => f.item === item), busy = state.busy.filter(b => b.property === p.id && b.item === item), [over, setOver] = useState(false), [pick, setPick] = useState(false), guess = state.guess[p.id + item];
+  const others = state.properties.filter(q => q.id !== p.id).flatMap(q => q.files.filter(f => f.item === item).map(f => [q, f]));
   const take = list => list?.length && addFiles(p.id, item, list);
   return html`<div class=${'files' + (over ? ' over' : '')} onDragOver=${e => { e.preventDefault(); setOver(true); }} onDragLeave=${() => setOver(false)} onDrop=${e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
     ${files.map(f => html`<div class="file" key=${f.id}><button type="button" class="open" onClick=${() => onView(f)}><${Icon} n=${f.mime === 'application/pdf' ? 'file' : 'photo'} /><span><b>${f.name}</b><small>${[f.mime === 'application/pdf' && t.pages(f.pages), showSize(f.size, env.lang)].filter(Boolean).join(', ')}</small></span></button>
       <button type="button" class="round" aria-label=${`${env.t.b.del}: ${f.name}`} onClick=${() => removeFile(p.id, f, t.fileDel(f.name))}><${Icon} n="bin" /></button></div>`)}
     ${busy.map(b => html`<div class=${'file ' + b.step} key=${b.key} role="status"><span class="open"><${Icon} n="file" /><span><b>${b.name}</b><small>${b.step === 'error' ? env.t.err[b.code] || env.t.err.any : b.step === 'reading' ? t.reading : state.mode === 'account' ? t.uploading : t.reading}</small></span></span>${b.step === 'error' && html`<button type="button" class="round" aria-label=${env.t.b.close} onClick=${() => forget(b.key)}><${Icon} n="close" /></button>`}</div>`)}
     <label class="pick"><${Icon} n="plus" /><span>${over ? t.drop : files.length ? t.another : t.file}</span><input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" aria-label=${`${t.file}: ${env.t.items[item].t}`} onChange=${e => { take(e.target.files); e.target.value = ''; }} /></label>
+    ${others.length > 0 && !files.length && (pick ? html`<div class="others"><p>${t.otherP}</p><ul>${others.map(([q, f]) => html`<li><button type="button" onClick=${() => { setPick(false); copyFile(p.id, item, q, f); }}>${nameOf(q)}: ${f.name}</button></li>`)}</ul></div>` : html`<button type="button" class="plain" onClick=${() => setPick(true)}><${Icon} n="copy" />${t.other}</button>`)}
     ${guess && html`<p class="guess" role="status"><span>${t.guess(showDate(guess, env.lang, 'long'))}</span><button type="button" class="go" onClick=${() => { patch(p.id, { [item + '.until']: guess }); dropGuess(p.id + item); }}>${env.t.b.yes}</button><button type="button" class="ghost" onClick=${() => dropGuess(p.id + item)}>${env.t.b.no}</button></p>`}
   </div>`;
 }
@@ -118,18 +160,28 @@ function Score({ p, r, sent }) {
     <a class=${sent ? 'ghost big' : 'go big'} href=${link(`/app/${p.id}/send`)}><${Icon} n="send" />${t.send}</a></section>`;
 }
 
+const Visit = () => html`<details class="more"><summary>${env.t.f.visit}</summary><ul class="tips">${env.t.f.visitList.map(x => html`<li>${x}</li>`)}</ul></details>`;
+
+function Past({ log }) {
+  const t = env.t.f, d = s => showDate(s, env.lang);
+  return log?.length > 0 && html`<details class="more"><summary>${t.past}</summary><ul class="rows">${log.map(e => html`<li><b>${t.pastOn(d(e.on))}</b><small>${[e.ref, e.sent ? t.pastSent(d(e.sent)) : t.pastNot, e.result === 'ok' && t.pastOk, e.result === 'fine' && t.pastFine(e.resultOn ? d(e.resultOn) : '')].filter(Boolean).join(', ')}</small></li>`)}</ul></details>`;
+}
+
 function Notice({ p, r, onOpen }) {
-  const t = env.t.f, n = notice(p.data), put = c => patch(p.id, c), clear = { 'notice.on': '', 'notice.due': '', 'notice.ref': '', 'notice.office': '', 'notice.sent': '' };
-  if (!n) return html`<section class="paper notice"><h2>${t.noticeH}</h2><p>${t.noticeP}</p><button type="button" class="ghost" onClick=${() => { put({ ...clear, 'notice.on': today() }); count('notice'); }}><${Icon} n="mail" />${t.noticeGo}</button></section>`;
-  if (n.sent) return html`<section class="paper notice"><h2>${t.sentOn(showDate(n.sent, env.lang, 'long'))}</h2><div class="acts"><button type="button" class="plain" onClick=${() => put({ 'notice.sent': '' })}>${env.t.b.undo}</button><button type="button" class="plain" onClick=${() => put({ ...clear, 'notice.on': today() })}>${t.noticeNew}</button></div></section>`;
+  const t = env.t.f, n = notice(p.data), put = c => patch(p.id, c), twice = doubleUntil(p.data), warn = twice && html`<p class="gaps">${t.double(showDate(twice, env.lang, 'long'))}</p>`;
+  if (!n) return html`<section class="paper notice"><h2>${t.noticeH}</h2><p>${t.noticeP}</p>${warn}<button type="button" class="ghost" onClick=${() => { put({ ...NO_NOTICE, 'notice.on': today() }); count('notice'); }}><${Icon} n="mail" />${t.noticeGo}</button><${Visit} /><${Past} log=${p.data.log} /></section>`;
+  if (n.sent) return html`<section class="paper notice"><h2>${t.sentOn(showDate(n.sent, env.lang, 'long'))}</h2>
+    ${!n.result ? html`<p>${t.askH}</p><div class="acts"><button type="button" class="ghost" onClick=${() => put({ 'notice.result': 'ok', 'notice.resultOn': today() })}>${t.askOk}</button><button type="button" class="ghost" onClick=${() => put({ 'notice.result': 'fine', 'notice.resultOn': today() })}>${t.askFine}</button></div>`
+    : n.result === 'ok' ? html`<p>${t.okSaid}</p>` : html`<div class="fields"><${Field} id="n-fine" label=${t.fineOn} type="date" max=${today()} value=${n.resultOn} onInput=${v => put({ 'notice.resultOn': v })} wide /></div>`}${warn}
+    <${Visit} /><${Past} log=${p.data.log} />
+    <div class="acts"><button type="button" class="plain" onClick=${() => put(n.result ? { 'notice.result': '', 'notice.resultOn': '' } : { 'notice.sent': '' })}>${env.t.b.undo}</button><button type="button" class="plain" onClick=${() => put({ ...nextNotice(p.data), 'notice.on': today() })}>${t.noticeNew}</button></div></section>`;
   const gone = Math.max(0, Math.min(10, 10 - n.left));
   return html`<section class="paper notice on"><p class="left"><strong>${n.left < 0 ? t.overH : t.leftDays(n.left)}</strong><span>${n.left < 0 ? t.over(showDate(n.due, env.lang)) : t.leftTo(n.left, showDate(n.due, env.lang))}</span></p>
     <div class="strip" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => html`<i class=${i < gone ? 'gone' : ''}></i>`)}</div>
     ${r.bad.length > 0 && html`<h2>${t.first}</h2><ul class="todo">${r.bad.map(i => html`<li><button type="button" onClick=${() => onOpen(i.key)}>${env.t.items[i.key].t}</button></li>`)}</ul>`}
-    <div class="fields"><${Field} id="n-on" label=${t.on} type="date" value=${n.on} max=${today()} onInput=${v => v && put({ 'notice.on': v })} wide /></div>
+    <div class="fields"><${Field} id="n-on" label=${t.on} type="date" value=${n.on} max=${today()} onInput=${v => v && put({ 'notice.on': v })} wide /></div>${!n.own && html`<small>${t.min}</small>`}
     <details class="more"><summary>${t.more}</summary><div class="fields"><${Field} id="n-due" label=${t.due} type="date" value=${p.data['notice.due']} onInput=${v => put({ 'notice.due': v })} wide /><${Field} id="n-ref" label=${t.ref} value=${n.ref} maxlength="60" onInput=${v => put({ 'notice.ref': v })} wide /><${Field} id="n-office" label=${t.office} value=${n.office} maxlength="120" onInput=${v => put({ 'notice.office': v })} wide /></div>
-      <button type="button" class="plain bad" onClick=${() => put(clear)}>${t.noticeOff}</button></details>
-    ${!n.own && html`<small>${t.min}</small>`}</section>`;
+      <button type="button" class="plain bad" onClick=${() => put(NO_NOTICE)}>${t.noticeOff}</button></details><${Visit} /><${Past} log=${p.data.log} />${warn}</section>`;
 }
 
 function Remind({ p }) {
@@ -138,7 +190,17 @@ function Remind({ p }) {
   return html`<section class="paper"><h2>${t.remindH}</h2><p>${!any ? t.noDates : mail ? t.remindMail : t.remindCal}</p>${any && html`<button type="button" class="ghost" onClick=${save}><${Icon} n="date" />${t.cal}</button>`}</section>`;
 }
 
-const Keep = () => state.mode === 'device' && state.config.accounts && html`<section class="paper keep"><h2>${env.t.f.keepH}</h2><p>${env.t.f.keepP}</p><a class="go" href="/signup">${env.t.f.keep}</a></section>`;
+/** Without accounts the folder lives in this browser, so its card says how long that lasts and what to do about it. */
+function KeepHere() {
+  // Safari, and every browser on an iPhone, erases what a page has kept after seven days of use without a visit.
+  // A page opened from its own icon is left alone, but it starts empty.
+  const t = env.t.f, apple = /^Apple/.test(navigator.vendor), icon = navigator.standalone || matchMedia('(display-mode: standalone)').matches, offer = state.install;
+  return html`<section class="paper keep"><h2>${t.copyH}</h2><p>${icon ? t.copyIcon : apple ? t.copyApple : t.copyP}</p><${Backup} />
+    ${env.mode === 'files' && apple && !icon && navigator.maxTouchPoints > 1 && html`<details class="more"><summary>${t.homeH}</summary><ol class="tips">${t.home.map(x => html`<li>${x}</li>`)}</ol></details>`}
+    ${offer && html`<button type="button" class="plain" onClick=${async () => { set({ install: null }); await offer.prompt(); }}><${Icon} n="save" />${t.install}</button><small>${t.installP}</small>`}</section>`;
+}
+
+const Keep = () => state.mode === 'device' && (state.config.accounts ? html`<section class="paper keep"><h2>${env.t.f.keepH}</h2><p>${env.t.f.keepP}</p><a class="go" href="/signup">${env.t.f.keep}</a></section>` : html`<${KeepHere} />`);
 
 /* ---------- the pages ---------- */
 
@@ -147,7 +209,7 @@ export const Saving = () => state.saving && state.mode === 'account' && html`<p 
 export function Bars({ go }) {
   const t = env.t.f;
   if (state.mode === 'example') return html`<div class="bar"><p>${t.exampleBar}</p><button type="button" class="go" onClick=${async () => { await leaveExample(); go(state.properties.length ? '/app' : '/app/new'); }}>${t.exampleGo}</button></div>`;
-  if (env.preview) return html`<div class="bar"><p>${t.previewBar}</p></div>`;
+  if (env.mode === 'preview') return html`<div class="bar"><p>${t.previewBar}</p></div>`;
   if (state.moving) return html`<div class="bar" role="status"><p>${t.moving}</p></div>`;
   if (state.mode === 'account' && state.onDevice > 0) return html`<div class="bar"><p>${t.moveH(state.onDevice)}</p><button type="button" class="go" onClick=${() => moveToAccount().catch(e => toast(e.code || 'any'))}>${t.move}</button><button type="button" class="ghost" onClick=${clearDevice}>${t.moveNo}</button></div>`;
   return null;
@@ -156,17 +218,18 @@ export function Bars({ go }) {
 export function Tabs({ at }) {
   const t = env.t.f, ref = useRef();
   useEffect(() => { ref.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [at]);
-  const tab = (id, label, icon) => html`<a key=${id} href=${link(id ? '/app/' + id : '/app')} aria-current=${at === id ? 'page' : undefined}>${icon && html`<${Icon} n=${icon} />`}${label}</a>`;
+  const tab = (id, label, icon) => html`<a key=${id} href=${link(id ? '/app/' + id : '/app')} aria-current=${at === id ? 'page' : undefined}>${icon && html`<${Icon} n=${icon} />`}<span>${label}</span></a>`;
   return html`<nav class="tabs" ref=${ref} aria-label=${t.all}>${state.properties.length > 1 && tab('', t.all)}${state.properties.map(p => tab(p.id, nameOf(p)))}${tab('new', t.add, 'plus')}</nav>`;
 }
 
 export function AllProperties() {
-  const t = env.t.f, T = env.t, list = state.properties.map(p => ({ p, review: review(p.data, p.files), notice: notice(p.data) })).sort(byUrgency);
+  const t = env.t.f, T = env.t, [find, setFind] = useState(''), plain = s => latin(s || ''), wanted = find.trim() && plain(find);
+  const list = state.properties.filter(p => !wanted || [p.data.name, p.data.address, p.data.ama].some(x => x && plain(x).includes(wanted))).map(p => ({ p, review: review(p.data, p.files), notice: notice(p.data) })).sort(byUrgency);
   const step = x => (x.review.bad.length ? t.tMissing(`${T.items[x.review.bad[0].key].t}: ${sayStatus(x.review.bad[0], env.lang)}`, x.review.bad.length - 1) : x.review.next ? t.tFine(showDate(x.review.next.date, env.lang)) : t.tNone);
-  return html`<div class="folder one"><section class="paper all"><h1>${t.all}</h1><ul>${list.map(x => html`<li key=${x.p.id}><a href=${link('/app/' + x.p.id)}>
+  return html`<div class="folder one"><section class="paper all"><h1>${t.all}</h1>${state.properties.length > 8 && html`<${Field} id="find" type="search" label=${t.find} value=${find} onInput=${setFind} />`}${!list.length && html`<p>${t.findNone}</p>`}<ul>${list.map(x => html`<li key=${x.p.id}><a href=${link('/app/' + x.p.id)}>
       <span class="who"><b>${nameOf(x.p)}</b>${x.notice && !x.notice.sent && html`<em>${x.notice.left < 0 ? t.tNoticeOver : t.tNoticeLeft(x.notice.left)}</em>`}</span>
       <span class="num"><strong>${x.review.ready}</strong> ${t.of(x.review.total)}<span class="meter" aria-hidden="true">${x.review.items.map(i => html`<i class=${i.state}></i>`)}</span></span>
-      <span class="then">${step(x)}</span></a></li>`)}</ul></section></div>`;
+      <span class="then">${step(x)}</span></a></li>`)}</ul></section>${state.mode !== 'example' && html`<section class="paper"><h2>${t.allCopy}</h2><p>${t.allCopyP}</p><${Backup} /></section>`}</div>`;
 }
 
 export function Folder({ p }) {
@@ -178,5 +241,5 @@ export function Folder({ p }) {
   return html`<div class="folder"><div class="paper list"><h1 class="unseen">${nameOf(p)}</h1><${Details} p=${p} open=${info} onToggle=${() => setInfo(!info)} />
       ${GROUPS.map(g => html`<h2 class="group">${env.t.groups[g.key]}</h2>${g.items.map(k => html`<${Item} key=${p.id + k} p=${p} s=${r.items.find(i => i.key === k)} open=${open.has(k)} onToggle=${() => toggle(k)} next=${after(k)} onNext=${() => show(after(k))} onView=${setView} />`)}`)}</div>
     <aside class="side">${live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Score} p=${p} r=${r} sent=${!!n?.sent} />${!live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Remind} p=${p} /><${Keep} /></aside>
-    ${view && html`<${Viewer} file=${view} onClose=${() => setView(null)} />`}</div>`;
+    ${view && html`<${Viewer} file=${view} property=${p.id} onClose=${() => setView(null)} />`}</div>`;
 }

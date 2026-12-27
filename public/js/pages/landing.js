@@ -2,7 +2,7 @@
 import { env, link } from '../env.js';
 import { GROUPS, RULES_CHECKED } from '../rules.js';
 import { sayStatus, showDate } from '../text.js';
-import { Mark, html } from '../ui.js';
+import { Icon, Mark, html } from '../ui.js';
 
 // An invented property, only to show what a folder looks like.
 const SHOWN = { ins: ['ok', 'valid', '2027-07-26'], yde: ['bad', 'missing'], pest: ['soon', 'soon', 14], permit: ['ok', 'filed'], ext: ['ok', 'done'], smoke: ['bad', 'count', 1, 2], exit: ['ok', 'done'], aid: ['ok', 'done'], phones: ['ok', 'done'], light: ['ok', 'done'], height: ['ok', 'done'], ac: ['ok', 'done'] };
@@ -16,12 +16,12 @@ const Cover = () => {
   </div></div><figcaption>${t.l.coverNote}</figcaption></figure>`;
 };
 
-export function Landing({ has }) {
+export function Landing({ has, config, onList }) {
   const t = env.t, l = t.l;
   return html`<main id="main">
     <section class="hero"><div class="wrap two">
       <div class="lead"><h1>${l.h1}</h1><p>${l.sub}</p>
-        <div class="acts"><a class="go big" href=${link('/app')}>${has ? l.mine : l.go}</a><a class="ghost big" href=${link('/example')}>${l.ex}</a></div>${!has && html`<small>${l.free}</small>`}</div>
+        <div class="acts"><a class="go big" href=${link('/app')}>${has ? l.mine : l.go}</a><a class="ghost big" href=${link('/example')}>${l.ex}</a></div>${!has && html`<small>${config.accounts ? l.free : l.stays}</small>`}</div>
       <${Cover} />
     </div></section>
 
@@ -30,7 +30,7 @@ export function Landing({ has }) {
       <ol class="three">${l.plan.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol>
     </div></section>
 
-    <section class="rules" id="rules"><div class="wrap"><h2>${l.rulesH}</h2><p class="sub">${l.rulesP}</p>
+    <section class="rules" id="rules"><div class="wrap"><h2>${l.rulesH}</h2><p class="sub">${l.rulesP}</p><button type="button" class="ghost" onClick=${onList}><${Icon} n="print" />${l.list}</button>
       <div class="cols">${GROUPS.map(g => html`<div><h3>${t.groups[g.key]}</h3><dl>${g.items.map(k => html`<dt>${t.items[k].t}</dt><dd>${t.items[k].rule}</dd>`)}</dl></div>`)}</div>
     </div></section>
 
@@ -40,7 +40,7 @@ export function Landing({ has }) {
     </div></section>
 
     <section class="faq" id="faq"><div class="wrap"><h2>${l.faqH}</h2>
-      <div class="qa">${l.faq.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}</div>
+      <div class="qa">${l.faq.map(([q, a], i) => html`<details><summary>${q}</summary><p>${i === 1 && !config.accounts ? l.onDevice : a}</p></details>`)}</div>
       <div class="src"><h2>${l.srcH}</h2><ul>${l.src.map(([name, url, what]) => html`<li><a href=${url} rel="noopener">${name}</a><span>${what}</span></li>`)}</ul><p>${l.checked(showDate(RULES_CHECKED, env.lang, 'long'))}</p></div>
       <p class="again"><a class="go big" href=${link('/app')}>${has ? l.mine : l.go}</a></p>
     </div></section>
