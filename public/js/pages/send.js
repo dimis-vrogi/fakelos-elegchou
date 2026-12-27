@@ -4,10 +4,11 @@ import { reply } from '../letter.js';
 import { makeFile } from '../makepdf.js';
 import { GROUPS, ITEMS, notice, review, today } from '../rules.js';
 import { saveFile } from '../save.js';
-import { count, patch, readFile, state, toast } from '../store.js';
+import { backup, count, patch, readFile, state, toast } from '../store.js';
 import { TEXT, latin, sayProof, showDate, showSize } from '../text.js';
 import { Copy, Icon, html, useEffect, useMemo, useRef, useState } from '../ui.js';
 import { zip } from '../zip.js';
+import { Backup } from './folder.js';
 import { Viewer } from './viewer.js';
 
 const fileName = (p, end) => ['fakelos-elegchou', latin(p.name || ''), today()].filter(x => x && x !== 'arxeio').join('-') + end;
@@ -25,7 +26,7 @@ function Paper({ p, items, lang, onView }) {
 
 export function Send({ p }) {
   const t = env.t.s, d = p.data, r = review(d, p.files), items = r.items.filter(i => i.state !== 'bad'), n = notice(d);
-  const [lang, setLang] = useState('el'), [say, setSay] = useState([]), [busy, setBusy] = useState(false), [view, setView] = useState(null), [ready, setReady] = useState(null), body = useRef();
+  const [lang, setLang] = useState('el'), [say, setSay] = useState([]), [busy, setBusy] = useState(false), [view, setView] = useState(null), [ready, setReady] = useState(null), [copy, setCopy] = useState(false), body = useRef();
   const mail = useMemo(() => reply(d, p.files, 'el'), [d, p.files]), [text, setText] = useState(mail.body), was = useRef(mail.body);
   // A reply the person has not touched follows the changes in the folder.
   useEffect(() => { if (text === was.current) setText(mail.body); was.current = mail.body; }, [mail.body]);
@@ -35,6 +36,8 @@ export function Send({ p }) {
   const pdf = () => work(async () => {
     const out = await makeFile(p, readFile, { lang, onStep: (a, b) => setSay([t.step(a, b)]) }), no = await keep(fileName(d, '.pdf'), out.bytes, 'application/pdf');
     if (!no) count('pdf');
+    // The PDF alone does not bring the folder back. Without an account only a backup does.
+    if (!no && state.mode === 'device' && !state.config.accounts && backup.old()) setCopy(true);
     // Phones can hand the finished file straight to the mail app. It takes a press of its own.
     const file = new File([out.bytes], fileName(d, '.pdf'), { type: 'application/pdf' });
     if (env.mode !== 'preview' && navigator.canShare?.({ files: [file] })) setReady(file);
@@ -61,6 +64,7 @@ export function Send({ p }) {
         <button type="button" class="go big" disabled=${busy || !items.length} onClick=${pdf}><${Icon} n="save" />${t.pdf}</button>
         <div class="says" role="status">${say.map(s => html`<p>${s}</p>`)}</div>
         ${ready && !busy && html`<button type="button" class="ghost" onClick=${() => navigator.share({ files: [ready], title: mail.subject, text }).catch(() => {})}><${Icon} n="send" />${t.share}</button><small>${t.shareP}</small>`}
+        ${copy && html`<p>${t.copy}</p><${Backup} only />`}
         ${env.lang === 'en' && html`<div class="field"><label for="s-lang">${t.lang}</label><select id="s-lang" value=${lang} onChange=${e => setLang(e.target.value)}>${['el', 'en'].map(l => html`<option value=${l}>${t.langs[l]}</option>`)}</select></div>`}
         ${p.files.length > 0 && html`<button type="button" class="ghost" disabled=${busy} onClick=${originals}><${Icon} n="save" />${t.zip}</button><small>${t.zipP}</small>`}</section>
       <section class="paper letter"><h2>${t.mailH}</h2><p>${t.mailP}</p><textarea id="s-mail" lang="el" ref=${body} rows="14" aria-label=${t.mailH} value=${text} onInput=${e => setText(e.target.value)}></textarea>

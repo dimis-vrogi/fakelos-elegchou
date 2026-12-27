@@ -1,5 +1,5 @@
 // The first page. No state in here: the server writes it for search engines and slow phones.
-import { env, link } from '../env.js';
+import { env, guide, link } from '../env.js';
 import { GROUPS, RULES_CHECKED } from '../rules.js';
 import { sayStatus, showDate } from '../text.js';
 import { Icon, Mark, html } from '../ui.js';
@@ -30,7 +30,7 @@ export function Landing({ has, config, onList }) {
       <ol class="three">${l.plan.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol>
     </div></section>
 
-    <section class="rules" id="rules"><div class="wrap"><h2>${l.rulesH}</h2><p class="sub">${l.rulesP}</p><button type="button" class="ghost" onClick=${onList}><${Icon} n="print" />${l.list}</button>
+    <section class="rules" id="rules"><div class="wrap"><h2>${l.rulesH}</h2><p class="sub">${l.rulesP}</p><div class="acts"><a class="ghost" href=${guide()}><${Icon} n="file" />${l.guide}</a><button type="button" class="ghost" onClick=${onList}><${Icon} n="print" />${l.list}</button></div>
       <div class="cols">${GROUPS.map(g => html`<div><h3>${t.groups[g.key]}</h3><dl>${g.items.map(k => html`<dt>${t.items[k].t}</dt><dd>${t.items[k].rule}</dd>`)}</dl></div>`)}</div>
     </div></section>
 

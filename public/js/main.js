@@ -1,8 +1,9 @@
 // Starts the page and shows the right view for the address.
-import { env, link, pageOf, speak } from './env.js';
+import { env, langOf, link, pageOf, speak } from './env.js';
 import { Account, Admin, Forgot, LogIn, Reset, SignUp, Verify } from './pages/account.js';
 import { AllProperties, Bars, Folder, NewProperty, Restore, Saving, Tabs } from './pages/folder.js';
 import { Foot, Legal, Lost, Top } from './pages/frame.js';
+import { Guide } from './pages/guide.js';
 import { Landing } from './pages/landing.js';
 import { Send } from './pages/send.js';
 import { call, count, find, leaveExample, openExample, set, start, state, subscribe, toast } from './store.js';
@@ -53,14 +54,17 @@ async function printList() {
 }
 
 function App() {
-  const [, tick] = useState(0), { path, at } = here(), t = env.t, landing = path === '/' || path === '/en', work = /^\/(app|example)(\/|$)/.test(path);
+  const [, tick] = useState(0), { path, at } = here(), own = langOf(path);
+  // The back button may lead to the same page in the other language.
+  if (own && own !== env.lang && (env.mode !== 'preview' || path !== '/')) speak(own);
+  const t = env.t, landing = path === '/' || path === '/en', guide = !!own && !landing, work = /^\/(app|example)(\/|$)/.test(path), has = state.mode !== 'example' && (state.properties.length > 0 || state.onDevice > 0);
   // At once, not after the first paint: what loads in between would never be shown.
   useLayoutEffect(() => { show = () => tick(n => n + 1); return subscribe(show); }, []);
   useEffect(() => {
     document.documentElement.lang = env.lang;
     const p = work ? find(path.split('/')[2]) : null;
-    if (env.mode !== 'preview') document.title = landing ? t.title.home : p?.data.name ? `${p.data.name}, ${t.brand}` : t.brand;
-    if (at && landing) document.getElementById(at)?.scrollIntoView();
+    if (env.mode !== 'preview') document.title = landing ? t.title.home : guide ? t.g.title : p?.data.name ? `${p.data.name}, ${t.brand}` : t.brand;
+    if (at && own) document.getElementById(at)?.scrollIntoView();
   }, [path, at, env.lang]);
   // The example lives at its own address. Leaving it by any link brings the real folder back.
   useEffect(() => {
@@ -69,7 +73,8 @@ function App() {
   }, [path]);
   const onLang = () => { const lang = env.lang === 'el' ? 'en' : 'el'; speak(lang); remember(lang); if (state.user) call('PATCH', '/api/me', { lang }).catch(() => {}); show(); };
   const Pages = { '/login': LogIn, '/signup': SignUp, '/forgot': Forgot, '/reset': Reset, '/verify': Verify, '/account': Account, '/admin': Admin }, One = state.config.accounts && Pages[path];
-  const main = landing ? html`<${Landing} has=${state.mode !== 'example' && (state.properties.length > 0 || state.onDevice > 0)} config=${state.config} onList=${printList} />`
+  const main = landing ? html`<${Landing} has=${has} config=${state.config} onList=${printList} />`
+    : guide ? html`<${Guide} has=${has} onList=${printList} />`
     : work ? html`<main id="main" class="desk"><div class="wrap"><${Bars} go=${go} /><${Saving} />${path === '/example' ? html`<p class="wait">${t.loading}</p>` : html`<${Work} path=${path} />`}</div></main>`
     : path === '/privacy' || path === '/terms' ? html`<${Legal} which=${path.slice(1)} config=${state.config} />`
     : One ? html`<${One} go=${go} key=${path} />` : html`<${Lost} />`;
@@ -83,12 +88,12 @@ document.addEventListener('click', e => {
   if (env.mode === 'preview' ? !href.startsWith('#') : !u.protocol.startsWith('http') || u.origin !== location.origin || !u.pathname.startsWith(env.base) || /^\/(api|cal|a)\//.test(u.pathname)) return;
   e.preventDefault();
   if (a.dataset.lang) { remember(a.dataset.lang); speak(a.dataset.lang); }
-  // Whoever goes on from the English first page keeps English on the next visit too.
-  else if (/^\/(en)?$/.test(here().path) && env.lang !== (saved() || 'el')) remember(env.lang);
+  // Whoever goes on from an English address keeps English on the next visit too.
+  else if (langOf(here().path) && env.lang !== (saved() || 'el')) remember(env.lang);
   state.wish = a.dataset.open || '';
   const { path, at } = pageOf(u);
   go(path + (env.mode === 'server' ? u.search : '') + (at && '#' + at));
-  if (at) requestAnimationFrame(() => document.getElementById(at)?.scrollIntoView());
+  if (at) requestAnimationFrame(() => { const e = document.getElementById(at); if (!e) return; e.scrollIntoView(); e.tabIndex = -1; e.focus({ preventScroll: true }); });
 });
 addEventListener('popstate', () => show());
 addEventListener('hashchange', () => show());

@@ -58,7 +58,7 @@ The tables are created on the first start, in a schema of their own.
 
 ## Put it online
 
-**Without accounts.** In Render, create a Blueprint from this repository; it reads `render.yaml`. Any other host works too: run `npm run static` and upload `dist/`. Set `SITE_URL` to the address, and `BASE_PATH` if the site does not start at the top of it.
+**Without accounts.** In Render, create a Blueprint from this repository; it reads `render.yaml`. Any other host works too: run `npm run static` and upload `dist/`. Set `SITE_URL` to the address; it may include a folder, such as `https://example.gr/fakelos`.
 
 **Choose the final address before hosts use it.** Browsers tie what a page has kept to its address, so a folder made at one address does not appear at another. Hosts can only carry it over with a backup.
 

@@ -53,7 +53,8 @@ function Many({ go }) {
 
 const OpenBackup = () => html`<label class="ghost pickfile"><${Icon} n="open" />${env.t.f.open}<input type="file" aria-label=${env.t.f.open} onChange=${e => { const f = e.target.files[0]; e.target.value = ''; if (f) openBackup(f); }} /></label>`;
 
-export function Backup() {
+/** @param only leaves out the button that opens a backup */
+export function Backup({ only }) {
   const t = env.t.f, [busy, setBusy] = useState(''), last = state.mode === 'device' && backup.last();
   const save = async () => {
     setBusy(env.t.saving.busy);
@@ -65,7 +66,7 @@ export function Backup() {
     } catch (e) { if (!e.code) console.error(e); toast(e.code || 'any'); }
     setBusy('');
   };
-  return html`${(busy || last) && html`<small role="status">${busy || `${t.copyLast(showDate(last, env.lang))} ${backup.old() ? t.copyOld : ''}`}</small>`}<div class="acts"><button type="button" class="ghost" disabled=${!!busy || !state.properties.length} onClick=${save}><${Icon} n="save" />${t.backup}</button><${OpenBackup} /></div>`;
+  return html`${(busy || last) && html`<small role="status">${busy || `${t.copyLast(showDate(last, env.lang))} ${backup.old() ? t.copyOld : ''}`}</small>`}<div class="acts"><button type="button" class="ghost" disabled=${!!busy || !state.properties.length} onClick=${save}><${Icon} n="save" />${t.backup}</button>${!only && html`<${OpenBackup} />`}</div>`;
 }
 
 /** Shows what is in a backup before anything changes. */
@@ -191,16 +192,16 @@ function Remind({ p }) {
 }
 
 /** Without accounts the folder lives in this browser, so its card says how long that lasts and what to do about it. */
-function KeepHere() {
+function KeepHere({ early }) {
   // Safari, and every browser on an iPhone, erases what a page has kept after seven days of use without a visit.
   // A page opened from its own icon is left alone, but it starts empty.
   const t = env.t.f, apple = /^Apple/.test(navigator.vendor), icon = navigator.standalone || matchMedia('(display-mode: standalone)').matches, offer = state.install;
-  return html`<section class="paper keep"><h2>${t.copyH}</h2><p>${icon ? t.copyIcon : apple ? t.copyApple : t.copyP}</p><${Backup} />
+  return html`<section class=${'paper keep' + (early && apple && !icon ? ' early' : '')}><h2>${t.copyH}</h2><p>${icon ? t.copyIcon : apple ? t.copyApple : t.copyP}</p><${Backup} />
     ${env.mode === 'files' && apple && !icon && navigator.maxTouchPoints > 1 && html`<details class="more"><summary>${t.homeH}</summary><ol class="tips">${t.home.map(x => html`<li>${x}</li>`)}</ol></details>`}
     ${offer && html`<button type="button" class="plain" onClick=${async () => { set({ install: null }); await offer.prompt(); }}><${Icon} n="save" />${t.install}</button><small>${t.installP}</small>`}</section>`;
 }
 
-const Keep = () => state.mode === 'device' && (state.config.accounts ? html`<section class="paper keep"><h2>${env.t.f.keepH}</h2><p>${env.t.f.keepP}</p><a class="go" href="/signup">${env.t.f.keep}</a></section>` : html`<${KeepHere} />`);
+const Keep = ({ early }) => state.mode === 'device' && (state.config.accounts ? html`<section class="paper keep"><h2>${env.t.f.keepH}</h2><p>${env.t.f.keepP}</p><a class="go" href="/signup">${env.t.f.keep}</a></section>` : html`<${KeepHere} early=${early} />`);
 
 /* ---------- the pages ---------- */
 
@@ -234,12 +235,14 @@ export function AllProperties() {
 
 export function Folder({ p }) {
   const r = review(p.data, p.files), n = notice(p.data), live = n && !n.sent, [wish] = useState(state.wish), [open, setOpen] = useState(() => new Set(ITEMS.includes(wish) ? [wish] : r.bad.length ? [r.bad[0].key] : [])), [info, setInfo] = useState(wish === 'details'), [view, setView] = useState(null);
+  // On a phone the card about backups comes first until there is one. Decided once, so that nothing moves under the finger.
+  const [early] = useState(() => p.files.length > 0 && !backup.last());
   const toggle = k => setOpen(o => { const s = new Set(o); if (!s.delete(k)) s.add(k); return s; });
   const show = k => { setOpen(new Set([k])); requestAnimationFrame(() => { const e = document.getElementById('r-' + k); e?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); e?.querySelector('button')?.focus({ preventScroll: true }); }); };
   useEffect(() => { state.wish = ''; if (ITEMS.includes(wish)) show(wish); }, []);
   const after = k => { const i = r.items.findIndex(x => x.key === k), rest = [...r.items.slice(i + 1), ...r.items.slice(0, i)]; return rest.find(x => x.state === 'bad')?.key; };
   return html`<div class="folder"><div class="paper list"><h1 class="unseen">${nameOf(p)}</h1><${Details} p=${p} open=${info} onToggle=${() => setInfo(!info)} />
       ${GROUPS.map(g => html`<h2 class="group">${env.t.groups[g.key]}</h2>${g.items.map(k => html`<${Item} key=${p.id + k} p=${p} s=${r.items.find(i => i.key === k)} open=${open.has(k)} onToggle=${() => toggle(k)} next=${after(k)} onNext=${() => show(after(k))} onView=${setView} />`)}`)}</div>
-    <aside class="side">${live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Score} p=${p} r=${r} sent=${!!n?.sent} />${!live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Remind} p=${p} /><${Keep} /></aside>
+    <aside class="side">${live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Score} p=${p} r=${r} sent=${!!n?.sent} />${!live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Remind} p=${p} /><${Keep} early=${early} /></aside>
     ${view && html`<${Viewer} file=${view} property=${p.id} onClose=${() => setView(null)} />`}</div>`;
 }

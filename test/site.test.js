@@ -166,6 +166,7 @@ test('pages, their language and their headers', { skip }, async () => {
   const el = await person().go('GET', '/'), en = await person().go('GET', '/en');
   assert.match(el.data, /<html lang="el">/); assert.match(en.data, /<html lang="en">/); assert.match(el.data, /Φαρμακείο πρώτων βοηθειών/); assert.match(en.data, /First-aid kit/);
   assert.match(el.headers.get('content-security-policy'), /default-src 'none'/); assert.equal(el.headers.get('cache-control'), 'no-store'); assert.doesNotMatch(el.data, / on\w+=|style="/);
+  const guide = await Promise.all(['/odigos', '/guide'].map(p => person().go('GET', p))); assert.deepEqual(guide.map(g => [g.status, g.data.match(/<html lang="(..)">/)[1], (g.data.match(/<h3>/g) || []).length]), [[200, 'el', 13], [200, 'en', 13]]);
   assert.equal((await person().go('GET', '/privacy')).status, 200); assert.equal((await person().go('GET', '/nothing-here')).status, 404); assert.equal((await person().go('POST', '/')).status, 405);
   const p = await signUp('xss@example.com'); await p.go('POST', '/api/properties', { name: '</script><img src=x onerror=alert(1)>' });
   assert.doesNotMatch((await p.go('GET', '/app')).data, /<img src=x/);

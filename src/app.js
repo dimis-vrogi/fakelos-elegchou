@@ -28,7 +28,7 @@ async function answer(req, res) {
   if (path === '/sw.js') return send(req, res, 200, 'text/javascript; charset=utf-8', "addEventListener('install',()=>skipWaiting());addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.map(n=>caches.delete(n)))).then(()=>registration.unregister())))");
   if (path === '/favicon.ico') return asset(req, res, 'icon.svg', false);
   if (path === '/robots.txt') return send(req, res, 200, 'text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${config.url}/sitemap.xml\n`);
-  if (path === '/sitemap.xml') return send(req, res, 200, 'application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/en', '/privacy', '/terms'].map(p => `<url><loc>${config.url}${p}</loc></url>`).join('')}</urlset>\n`);
+  if (path === '/sitemap.xml') return send(req, res, 200, 'application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/en', '/odigos', '/guide', '/privacy', '/terms'].map(p => `<url><loc>${config.url}${p}</loc></url>`).join('')}</urlset>\n`);
   const cal = path.match(/^\/cal\/([\w-]{20,60})\.ics$/);
   if (cal) { limit('cl:' + address(req), 120, 60); return send(req, res, 200, 'text/calendar; charset=utf-8', await calendarFor(cal[1])); }
   const user = await whoIs(req), out = await page(path, user, cookies(req)['fakelos-lang']);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { deflateRawSync } from 'node:zlib';
 import { pack, unpack } from '../public/js/backup.js';
-import { env, home, link, pageOf, speak } from '../public/js/env.js';
+import { env, home, langOf, link, pageOf, speak } from '../public/js/env.js';
 import { parseList } from '../public/js/paste.js';
 import { unzip, zip } from '../public/js/zip.js';
 
@@ -64,8 +64,9 @@ test('rows copied from Excel become properties', () => {
 test('every page has one address in each edition, and the address leads back to it', () => {
   const was = { ...env };
   const way = (mode, base, lang, path) => { speak(lang); env.mode = mode; env.base = base; const u = new URL(link(path), 'https://x.gr' + base), { path: p, at } = pageOf(u); return p + (at && '#' + at); };
-  for (const [mode, base] of [['server', '/'], ['files', '/'], ['files', '/fakelos/'], ['preview', '/']]) for (const path of ['/', '/app', '/app/new', '/app/abc123', '/app/abc123/send', '/example', '/privacy', '/terms', '/#faq']) assert.equal(way(mode, base, 'el', path), path, `${mode} ${base} ${path}`);
-  assert.equal(way('files', '/fakelos/', 'en', '/en#rules'), '/en#rules');
+  for (const [mode, base] of [['server', '/'], ['files', '/'], ['files', '/fakelos/'], ['preview', '/']]) for (const path of ['/', '/app', '/app/new', '/app/abc123', '/app/abc123/send', '/example', '/privacy', '/terms', '/#faq', '/odigos', '/odigos#aid']) assert.equal(way(mode, base, 'el', path), path, `${mode} ${base} ${path}`);
+  for (const [mode, base] of [['server', '/'], ['files', '/fakelos/'], ['preview', '/']]) for (const path of ['/en', '/en#rules', '/guide', '/guide#fines']) assert.equal(way(mode, base, 'en', path), path, `${mode} ${path}`);
+  assert.deepEqual(['/', '/en', '/odigos', '/guide', '/app', '/privacy'].map(langOf), ['el', 'en', 'el', 'en', '', '']);
   speak('el'); env.mode = 'files'; env.base = '/fakelos/';
   assert.equal(link('/app/abc123/send'), '/fakelos/app/#abc123-send'); assert.equal(link('/'), '/fakelos/'); assert.equal(home('faq'), '/fakelos/#faq'); assert.deepEqual(pageOf(new URL('https://x.gr/fakelos/index.html')), { path: '/', at: '' });
   Object.assign(env, was);

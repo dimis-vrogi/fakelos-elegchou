@@ -23,9 +23,9 @@ const el = {
 
   groups: { docs: 'Έγγραφα', gear: 'Εξοπλισμός ασφαλείας', space: 'Ο χώρος' },
   items: {
-    ins: { t: 'Ασφάλιση αστικής ευθύνης', rule: 'Συμβόλαιο σε ισχύ για ζημιές ή ατυχήματα, από ασφαλιστική εταιρεία με άδεια.', tips: ['Το συμβόλαιο το κάνει ο ιδιοκτήτης του ακινήτου.', 'Ελέγξτε ότι γράφει τη σωστή διεύθυνση και ότι καλύπτει βραχυχρόνια μίσθωση.', 'Ανεβάστε το συμβόλαιο, όχι μόνο την απόδειξη πληρωμής.'] },
+    ins: { t: 'Ασφάλιση αστικής ευθύνης', rule: 'Συμβόλαιο σε ισχύ για ζημιές ή ατυχήματα, από ασφαλιστική εταιρεία με άδεια.', tips: ['Το συμβόλαιο το κάνει ο ιδιοκτήτης του ακινήτου.', 'Ελέγξτε ότι γράφει τη σωστή διεύθυνση και ότι καλύπτει βραχυχρόνια μίσθωση.', 'Χρειάζεται το συμβόλαιο, όχι μόνο η απόδειξη πληρωμής.'] },
     yde: { t: 'Δήλωση ηλεκτρολόγου (ΥΔΕ)', rule: 'Υπεύθυνη Δήλωση Εγκαταστάτη σε ισχύ, που βεβαιώνει ότι υπάρχει ρελέ διαρροής.', tips: ['Την εκδίδει ηλεκτρολόγος με άδεια.', 'Βεβαιωθείτε ότι το έντυπο αναφέρει το ρελέ διαρροής ή αντιηλεκτροπληξιακό ρελέ.', 'Αν δεν βρίσκετε λήξη, ρωτήστε τον ηλεκτρολόγο σας πότε πρέπει να γίνει ο επόμενος έλεγχος.'] },
-    pest: { t: 'Πιστοποιητικό μυοκτονίας και απεντόμωσης', rule: 'Σε ισχύ, από εταιρεία με άδεια.', tips: ['Πρέπει να καλύπτει και τα δύο: μυοκτονία και απεντόμωση.', 'Η εγκύκλιος δεν ορίζει διάρκεια. Γράψτε τη λήξη που αναφέρει το δικό σας πιστοποιητικό.'] },
+    pest: { t: 'Πιστοποιητικό μυοκτονίας και απεντόμωσης', rule: 'Σε ισχύ, από εταιρεία με άδεια.', tips: ['Πρέπει να καλύπτει και τα δύο: μυοκτονία και απεντόμωση.', 'Η εγκύκλιος δεν ορίζει διάρκεια. Δείτε τη λήξη που γράφει το δικό σας πιστοποιητικό.'] },
     permit: { t: 'Οικοδομική άδεια ή τακτοποίηση', rule: 'Δείχνει ότι ο χώρος είναι νόμιμος και κύριας χρήσης.', tips: ['Κύριας χρήσης είναι τα υπνοδωμάτια, τα καθιστικά, οι κουζίνες και τα γραφεία.', 'Αν δεν την έχετε, ζητήστε αντίγραφο από τον μηχανικό σας ή από την πολεοδομία.'] },
     ext: { t: 'Πυροσβεστήρες 6 κιλών', rule: 'Ένας φορητός ανά 100 τ.μ. μικτής επιφάνειας, ξηράς σκόνης ή νερού.', tips: ['Τουλάχιστον 6 κιλά, με κατασβεστική ικανότητα 21A-113B-C. Το γράφει η ετικέτα.', 'Φωτογραφίστε τον έτσι ώστε να διαβάζεται η ετικέτα.'] },
     smoke: { t: 'Ανιχνευτές καπνού', rule: 'Αυτόνομοι, στην οροφή, στα υπνοδωμάτια και στην κουζίνα.', tips: ['Πρέπει να καλύπτουν όλη την επιφάνεια. Για μεγάλο δωμάτιο δείτε την κάλυψη που γράφει ο κατασκευαστής.', 'Φωτογραφίστε κάθε ανιχνευτή στη θέση του.'] },
@@ -58,7 +58,7 @@ const el = {
     cover: 'Περιεχόμενα', coverNote: 'Παράδειγμα με φανταστικό ακίνητο',
     planH: 'Όταν έρθει το email, έχετε τουλάχιστον 10 ημέρες',
     plan: [['Γράφετε πότε ήρθε', 'Η σελίδα μετρά αντίστροφα και βάζει πρώτα όσα λείπουν.'], ['Συμπληρώνετε τα κενά', 'Φωτογραφίζετε με το κινητό ή ανεβάζετε PDF. Αν το έγγραφο γράφει λήξη, σας την προτείνει.'], ['Στέλνετε τον φάκελο', 'Ένα PDF με όλα τα έγγραφα μέσα και μια έτοιμη απάντηση για το email.']],
-    rulesH: 'Τι ελέγχουν', rulesP: 'Δώδεκα πράγματα για κάθε ακίνητο. Ισχύουν από την 1η Οκτωβρίου 2025.', list: 'Τυπώστε τη λίστα',
+    rulesH: 'Τι ελέγχουν', rulesP: 'Δώδεκα πράγματα για κάθε ακίνητο. Ισχύουν από την 1η Οκτωβρίου 2025.', list: 'Τυπώστε τη λίστα', guide: 'Διαβάστε τον οδηγό',
     finesH: 'Τι κοστίζει μια παράβαση', fines: [['€5.000', 'Την πρώτη φορά, ακόμα κι αν λείπει ένα μόνο'], ['€10.000', 'Αν βρεθεί παράβαση ξανά μέσα σε έναν χρόνο'], ['€20.000', 'Για κάθε επόμενη ίδια παράβαση']],
     newsH: 'Τι αλλάζει', news: 'Στις 10 Δεκεμβρίου 2026 έγινε γνωστό ότι το Υπουργείο ετοιμάζει απόφαση που θα επιτρέπει πρόστιμο και χωρίς επίσκεψη, όταν η παράβαση φαίνεται από τα έγγραφα. Δεν έχει δημοσιευτεί ακόμα.', newsLink: 'Διαβάστε το δημοσίευμα',
     faqH: 'Ερωτήσεις',
@@ -114,6 +114,7 @@ const el = {
     pdf: 'Αποθήκευση PDF', making: 'Ετοιμάζεται το PDF…', step: (a, b) => `Έγγραφο ${a} από ${b}…`, made: (n, s) => `Έτοιμο: ${many(n, 'σελίδα', 'σελίδες')}, ${s}.`, big: 'Πολλά email δεν δέχονται συνημμένα πάνω από 20 MB. Αν δεν φύγει, στείλτε τα πρωτότυπα σε δύο email.', flat: n => `Το «${n}» είναι κλειδωμένο για επεξεργασία, γι' αυτό μπήκε ως εικόνα.`, skip: n => `Το «${n}» δεν μπήκε στο PDF. Στείλτε το χωριστά.`, declined: 'Το αρχείο δεν αποθηκεύτηκε.', noSave: 'Από εδώ δεν γίνεται αποθήκευση αρχείου.',
     lang: 'Γλώσσα του PDF', langs: { el: 'Ελληνικά, για τον έλεγχο', en: 'Αγγλικά, για εσάς' },
     share: 'Αποστολή του PDF', shareP: 'Με email ή μήνυμα, από το κινητό σας.',
+    copy: 'Για να ανοίξετε ξανά τον φάκελο αργότερα ή από άλλη συσκευή, κρατήστε και αντίγραφο.',
     zip: 'Πρωτότυπα σε ZIP', zipP: 'Τα αρχεία όπως τα ανεβάσατε. Στείλτε τα κι αυτά αν έχουν ψηφιακή υπογραφή, γιατί στο ενιαίο PDF η υπογραφή δεν ελέγχεται.',
     mailH: 'Η απάντηση στο email', mailP: 'Διαβάστε τη, διορθώστε ό,τι θέλετε και επικολλήστε τη στην απάντησή σας.', mailTo: 'Άνοιγμα στο email', mailEn: 'Τι γράφει, στα αγγλικά',
     sent: 'Το έστειλα σήμερα', sentOk: d => `Σημειώθηκε ότι στάλθηκε στις ${d}.`,
@@ -151,7 +152,12 @@ const el = {
   },
   ad: { h: 'Διαχείριση', p: 'Αριθμοί μόνο. Τα έγγραφα των χρηστών δεν φαίνονται από εδώ.', users: 'Λογαριασμοί', props: 'Ακίνητα', files: 'Αρχεία', space: 'Χώρος', full: 'Πλήρεις φάκελοι', uses: 'Χρήση, 30 ημέρες', what: { visit: 'Επισκέψεις', example: 'Άνοιξαν το παράδειγμα', start: 'Ξεκίνησαν φάκελο', signup: 'Λογαριασμοί', pdf: 'Αποθήκευσαν PDF', zip: 'Κατέβασαν ZIP', letter: 'Αντέγραψαν απάντηση', notice: 'Δήλωσαν ειδοποίηση' }, email: 'Email', since: 'Από', seen: 'Τελευταία φορά', link: 'Σύνδεσμος για νέο κωδικό', linkOk: 'Ισχύει για 24 ώρες. Στείλτε τον μόνο στον ίδιο τον χρήστη.' },
 
-  foot: { privacy: 'Απόρρητο', terms: 'Όροι χρήσης', contact: 'Επικοινωνία', free: 'Ανεξάρτητο εργαλείο. Δεν συνδέεται με το Υπουργείο Τουρισμού, την ΑΑΔΕ ή την Airbnb.' },
+  g: {
+    title: 'Έλεγχος Airbnb: οι 12 προδιαγραφές αναλυτικά', text: 'Τι πρέπει να έχει ένα ακίνητο βραχυχρόνιας μίσθωσης: ασφάλιση, ΥΔΕ, πυροσβεστήρες, ανιχνευτές καπνού, φαρμακείο και τα υπόλοιπα, ένα ένα. Με τα πρόστιμα και τις πηγές.',
+    h1: 'Τι πρέπει να έχει το ακίνητό σας για τον έλεγχο', intro: 'Από την 1η Οκτωβρίου 2025 ο νόμος 5170/2025 και η εγκύκλιος του Υπουργείου Τουρισμού ζητούν δώδεκα πράγματα από κάθε ακίνητο βραχυχρόνιας μίσθωσης. Εδώ είναι ένα ένα, με όσα βοηθούν να τα συγκεντρώσετε.',
+    contents: 'Στον οδηγό', how: 'Πώς γίνεται ο έλεγχος', kit: 'Το κουτί έχει μέσα:', numbers: 'Ο κατάλογος γράφει:', local: 'Και τα τηλέφωνα του νοσοκομείου και των ταξί της περιοχής σας.', note: 'Οι πληροφορίες δεν είναι νομική συμβουλή.', cta: 'Φτιάξτε έναν φάκελο ανά ακίνητο. Δείχνει τι σας λείπει και βγάζει ένα PDF για την απάντηση.',
+  },
+  foot: { guide: 'Οδηγός', privacy: 'Απόρρητο', terms: 'Όροι χρήσης', contact: 'Επικοινωνία', free: 'Ανεξάρτητο εργαλείο. Δεν συνδέεται με το Υπουργείο Τουρισμού, την ΑΑΔΕ ή την Airbnb.' },
   lost: { h: 'Δεν βρέθηκε η σελίδα', p: 'Ο σύνδεσμος ίσως έχει αλλάξει.', go: 'Στην αρχική' },
 
   err: {
@@ -197,9 +203,9 @@ const en = {
 
   groups: { docs: 'Documents', gear: 'Safety equipment', space: 'The space' },
   items: {
-    ins: { t: 'Public liability insurance', rule: 'A policy in force for damage or accidents, from a licensed insurer.', tips: ['The property’s owner takes out the policy.', 'Check that it shows the right address and covers short-term rental.', 'Upload the policy itself, not only the payment receipt.'] },
+    ins: { t: 'Public liability insurance', rule: 'A policy in force for damage or accidents, from a licensed insurer.', tips: ['The property’s owner takes out the policy.', 'Check that it shows the right address and covers short-term rental.', 'You need the policy itself, not only the payment receipt.'] },
     yde: { t: 'Electrician’s declaration (ΥΔΕ)', rule: 'In force, confirming that a residual-current device is fitted.', tips: ['A licensed electrician issues it.', 'Make sure the form mentions the residual-current device (ρελέ διαρροής).', 'If you can’t find an expiry date, ask your electrician when the next check is due.'] },
-    pest: { t: 'Pest and rodent control certificate', rule: 'In force, from a licensed company.', tips: ['It must cover both rodents (μυοκτονία) and insects (απεντόμωση).', 'The circular sets no duration. Enter the expiry date on your own certificate.'] },
+    pest: { t: 'Pest and rodent control certificate', rule: 'In force, from a licensed company.', tips: ['It must cover both rodents (μυοκτονία) and insects (απεντόμωση).', 'The circular sets no duration. Go by the expiry date on your own certificate.'] },
     permit: { t: 'Building permit or legalisation', rule: 'Shows the space is legal and approved for primary use.', tips: ['Primary use means bedrooms, living rooms, kitchens and offices.', 'If you don’t have it, ask your engineer or the planning office for a copy.'] },
     ext: { t: '6 kg fire extinguishers', rule: 'One portable extinguisher per 100 m² of gross area, dry powder or water.', tips: ['At least 6 kg, rated 21A-113B-C. The label says so.', 'Take the photo so that the label can be read.'] },
     smoke: { t: 'Smoke detectors', rule: 'Stand-alone, on the ceiling, in the bedrooms and the kitchen.', tips: ['They must cover the whole area. For a large room, check the coverage the maker states.', 'Photograph each detector in its place.'] },
@@ -232,7 +238,7 @@ const en = {
     cover: 'Contents', coverNote: 'Example with an invented property',
     planH: 'When the email arrives, you have at least 10 days',
     plan: [['Enter when it arrived', 'The page counts down and puts what’s missing first.'], ['Fill the gaps', 'Take photos with your phone or upload PDFs. If a document shows an expiry date, the page suggests it.'], ['Send the file', 'One PDF with every document inside, and a ready reply in Greek.']],
-    rulesH: 'What they check', rulesP: 'Twelve things for each property. In force since 1 October 2025.', list: 'Print the list',
+    rulesH: 'What they check', rulesP: 'Twelve things for each property. In force since 1 October 2025.', list: 'Print the list', guide: 'Read the guide',
     finesH: 'What a violation costs', fines: [['€5,000', 'The first time, even if only one thing is missing'], ['€10,000', 'If a violation is found again within a year'], ['€20,000', 'For each further repeat of the same violation']],
     newsH: 'What is changing', news: 'On 10 December 2026 it was reported that the Ministry is preparing a decision that would allow fines without a visit, when the documents show the violation. It hasn’t been published yet.', newsLink: 'Read the report (in Greek)',
     faqH: 'Questions',
@@ -288,6 +294,7 @@ const en = {
     pdf: 'Save PDF', making: 'Preparing the PDF…', step: (a, b) => `Document ${a} of ${b}…`, made: (n, s) => `Ready: ${many(n, 'page', 'pages')}, ${s}.`, big: 'Many mailboxes refuse attachments over 20 MB. If it won’t go, send the originals in two emails.', flat: n => `“${n}” is locked for editing, so it went in as a picture.`, skip: n => `“${n}” isn’t in the PDF. Send it separately.`, declined: 'The file wasn’t saved.', noSave: 'Files can’t be saved from here.',
     lang: 'Language of the PDF', langs: { el: 'Greek, for the inspectors', en: 'English, for you' },
     share: 'Send the PDF', shareP: 'By email or message, from your phone.',
+    copy: 'To open this file again later or on another device, keep a backup too.',
     zip: 'Originals as a ZIP', zipP: 'The files as you uploaded them. Send these too if they carry a digital signature, because it can’t be checked inside the single PDF.',
     mailH: 'Your reply to the email', mailP: 'It’s in Greek, for the inspectors. Change what you like and paste it into your reply.', mailTo: 'Open in email', mailEn: 'What it says in English',
     sent: 'I sent it today', sentOk: d => `Marked as sent on ${d}.`,
@@ -325,7 +332,12 @@ const en = {
   },
   ad: { h: 'Admin', p: 'Numbers only. Users’ documents can’t be seen from here.', users: 'Accounts', props: 'Properties', files: 'Files', space: 'Space used', full: 'Complete files', uses: 'Use, last 30 days', what: { visit: 'Visits', example: 'Opened the example', start: 'Started a file', signup: 'Accounts', pdf: 'Saved a PDF', zip: 'Saved a ZIP', letter: 'Copied the reply', notice: 'Entered a notice' }, email: 'Email', since: 'Since', seen: 'Last seen', link: 'New password link', linkOk: 'Works for 24 hours. Send it only to that user.' },
 
-  foot: { privacy: 'Privacy', terms: 'Terms of use', contact: 'Contact', free: 'An independent tool, not connected to the Ministry of Tourism, AADE or Airbnb.' },
+  g: {
+    title: 'Airbnb inspection in Greece: the 12 requirements in detail', text: 'What a short-term rental in Greece must have: insurance, an electrician’s declaration, fire extinguishers, smoke detectors, a first-aid kit and the rest, one by one. With the fines and the sources.',
+    h1: 'What your property needs for the inspection', intro: 'Since 1 October 2025, Law 5170/2025 and the Ministry of Tourism’s circular ask for twelve things from every short-term rental property. Here they are one by one, with what helps you get them.',
+    contents: 'In this guide', how: 'How an inspection works', kit: 'The box holds:', numbers: 'The list shows:', local: 'And the numbers of your local hospital and taxis.', note: 'This information isn’t legal advice.', cta: 'Make a file for each property. It shows what you’re missing and makes one PDF for your reply.',
+  },
+  foot: { guide: 'Guide', privacy: 'Privacy', terms: 'Terms of use', contact: 'Contact', free: 'An independent tool, not connected to the Ministry of Tourism, AADE or Airbnb.' },
   lost: { h: 'Page not found', p: 'The link may have changed.', go: 'Go to the start page' },
 
   err: {
