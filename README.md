@@ -1,4 +1,4 @@
-# Ντοσιέ (Dosie)
+# HostFolder
 
 A website that gets short-term rental hosts in Greece ready for an inspection. Each property has a folder with the 12 things the Ministry of Tourism asks for. The host adds documents, photos and expiry dates, sees what is missing, and saves one PDF with everything inside plus a ready reply to the notice. In Greek and English.
 

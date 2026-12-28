@@ -1,7 +1,7 @@
 {
   "name": "fakelos-elegchou",
-  "version": "0.4.0",
-  "description": "Ντοσιέ (Dosie): the inspection file for short-term rentals in Greece",
+  "version": "0.4.1",
+  "description": "HostFolder: the inspection file for short-term rentals in Greece",
   "private": true,
   "type": "module",
   "engines": {

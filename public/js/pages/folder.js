@@ -62,7 +62,7 @@ function useBackup() {
     setBusy(env.t.saving.busy);
     try {
       // Its own ending, because some browsers unpack a .zip as soon as it arrives. The preview may only save endings that claude.ai knows.
-      const ok = await saveFile(`dosie-antigrafo-${today()}.${env.mode === 'preview' ? 'zip' : 'dosie'}`, await pack(state.properties, readFile, (a, b) => setBusy(env.t.s.step(a, b))), 'application/octet-stream');
+      const ok = await saveFile(`hostfolder-antigrafo-${today()}.${env.mode === 'preview' ? 'zip' : 'hostfolder'}`, await pack(state.properties, readFile, (a, b) => setBusy(env.t.s.step(a, b))), 'application/octet-stream');
       if (!ok) toast(ok === null ? env.t.s.noSave : env.t.s.declined);
       else if (state.mode === 'device') { backup.done(today()); set({}); }
     } catch (e) { if (!e.code) console.error(e); toast(e.code || 'any'); }

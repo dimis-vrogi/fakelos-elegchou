@@ -2,7 +2,7 @@
 const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
 
 // The name of the site. Change it here and in public/site.webmanifest, then make the share pictures again.
-export const NAME = { el: 'Ντοσιέ', en: 'Dosie' };
+export const NAME = { el: 'HostFolder', en: 'HostFolder' };
 
 export const LINKS = {
   law: 'https://www.taxheaven.gr/law/5170/2025/arthro/3',
