@@ -1,15 +1,19 @@
 // Every word on the site, in Greek and English.
 const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
 
-const LINKS = {
+// The name of the site. Change it here and in public/site.webmanifest, then make the share pictures again.
+export const NAME = { el: 'Ντοσιέ', en: 'Dosie' };
+
+export const LINKS = {
   law: 'https://www.taxheaven.gr/law/5170/2025/arthro/3',
   circular: 'https://www.iefimerida.gr/sites/default/files/2025-10/braxyxronies-misthoseis-eggrafo-nees-odigies.pdf',
+  aade: 'https://www.aade.gr/egkyklioi-kai-apofaseis/o-3001-24-01-2025',
   news: 'https://bnbnews.gr/nomothesia/45969/elegxoi-vrachychronies-misthoseis-prostima/',
   insurers: 'https://www.bankofgreece.gr/',
 };
 
 const el = {
-  brand: 'Φάκελος Ελέγχου', other: 'English', home: 'Αρχική',
+  brand: NAME.el, other: 'English', home: 'Αρχική',
   nav: { rules: 'Τι ελέγχουν', faq: 'Ερωτήσεις', login: 'Σύνδεση', signup: 'Νέος λογαριασμός', account: 'Λογαριασμός', file: 'Ο φάκελός μου', admin: 'Διαχείριση', skip: 'Μετάβαση στο περιεχόμενο', main: 'Μενού', foot: 'Πληροφορίες' },
   b: { save: 'Αποθήκευση', cancel: 'Άκυρο', close: 'Κλείσιμο', back: 'Πίσω', retry: 'Δοκιμάστε ξανά', undo: 'Αναίρεση', del: 'Διαγραφή', copy: 'Αντιγραφή', copied: 'Αντιγράφηκε', edit: 'Αλλαγή', yes: 'Ναι', no: 'Όχι' },
   saving: { busy: 'Αποθήκευση…', done: 'Αποθηκεύτηκε', failed: 'Δεν αποθηκεύτηκε. Ελέγξτε τη σύνδεσή σας.' },
@@ -17,24 +21,24 @@ const el = {
   days: n => many(n, 'ημέρα', 'ημέρες'),
 
   title: {
-    home: 'Φάκελος Ελέγχου: τα δικαιολογητικά για έλεγχο Airbnb σε ένα PDF',
+    home: `${NAME.el}: τα δικαιολογητικά για έλεγχο Airbnb σε ένα PDF`,
     homeText: 'Τα 12 πράγματα που ζητά ο έλεγχος βραχυχρόνιας μίσθωσης, σε έναν φάκελο ανά ακίνητο. Δείτε τι λείπει, πάρτε υπενθύμιση πριν λήξει κάτι και στείλτε ένα PDF.',
   },
 
   groups: { docs: 'Έγγραφα', gear: 'Εξοπλισμός ασφαλείας', space: 'Ο χώρος' },
   items: {
-    ins: { t: 'Ασφάλιση αστικής ευθύνης', rule: 'Συμβόλαιο σε ισχύ για ζημιές ή ατυχήματα, από ασφαλιστική εταιρεία με άδεια.', tips: ['Το συμβόλαιο το κάνει ο ιδιοκτήτης του ακινήτου.', 'Ελέγξτε ότι γράφει τη σωστή διεύθυνση και ότι καλύπτει βραχυχρόνια μίσθωση.', 'Χρειάζεται το συμβόλαιο, όχι μόνο η απόδειξη πληρωμής.'] },
-    yde: { t: 'Δήλωση ηλεκτρολόγου (ΥΔΕ)', rule: 'Υπεύθυνη Δήλωση Εγκαταστάτη σε ισχύ, που βεβαιώνει ότι υπάρχει ρελέ διαρροής.', tips: ['Την εκδίδει ηλεκτρολόγος με άδεια.', 'Βεβαιωθείτε ότι το έντυπο αναφέρει το ρελέ διαρροής ή αντιηλεκτροπληξιακό ρελέ.', 'Αν δεν βρίσκετε λήξη, ρωτήστε τον ηλεκτρολόγο σας πότε πρέπει να γίνει ο επόμενος έλεγχος.'] },
-    pest: { t: 'Πιστοποιητικό μυοκτονίας και απεντόμωσης', rule: 'Σε ισχύ, από εταιρεία με άδεια.', tips: ['Πρέπει να καλύπτει και τα δύο: μυοκτονία και απεντόμωση.', 'Η εγκύκλιος δεν ορίζει διάρκεια. Δείτε τη λήξη που γράφει το δικό σας πιστοποιητικό.'] },
-    permit: { t: 'Οικοδομική άδεια ή τακτοποίηση', rule: 'Δείχνει ότι ο χώρος είναι νόμιμος και κύριας χρήσης.', tips: ['Κύριας χρήσης είναι τα υπνοδωμάτια, τα καθιστικά, οι κουζίνες και τα γραφεία.', 'Αν δεν την έχετε, ζητήστε αντίγραφο από τον μηχανικό σας ή από την πολεοδομία.'] },
-    ext: { t: 'Πυροσβεστήρες 6 κιλών', rule: 'Ένας φορητός ανά 100 τ.μ. μικτής επιφάνειας, ξηράς σκόνης ή νερού.', tips: ['Τουλάχιστον 6 κιλά, με κατασβεστική ικανότητα 21A-113B-C. Το γράφει η ετικέτα.', 'Φωτογραφίστε τον έτσι ώστε να διαβάζεται η ετικέτα.'] },
-    smoke: { t: 'Ανιχνευτές καπνού', rule: 'Αυτόνομοι, στην οροφή, στα υπνοδωμάτια και στην κουζίνα.', tips: ['Πρέπει να καλύπτουν όλη την επιφάνεια. Για μεγάλο δωμάτιο δείτε την κάλυψη που γράφει ο κατασκευαστής.', 'Φωτογραφίστε κάθε ανιχνευτή στη θέση του.'] },
-    exit: { t: 'Φωτιστικό ασφαλείας και σήμανση εξόδου', rule: 'Σε όλες τις εξόδους.', tips: ['Φωτογραφίστε κάθε έξοδο, να φαίνονται το φωτιστικό και η σήμανση.'] },
-    aid: { t: 'Φαρμακείο πρώτων βοηθειών', rule: 'Τα δέκα είδη της εγκυκλίου και επιγραφή στα ελληνικά και στα αγγλικά.', tips: ['Φωτογραφίστε το κουτί κλειστό και ανοιχτό, με τις ετικέτες προς τα έξω.'] },
-    phones: { t: 'Τηλέφωνα έκτακτης ανάγκης', rule: 'Κατάλογος μέσα στο ακίνητο, με νοσοκομείο και ταξί της περιοχής.', tips: ['Συμπληρώστε τα δύο τοπικά τηλέφωνα και τυπώστε το έτοιμο φύλλο.'] },
-    light: { t: 'Φυσικός φωτισμός και αερισμός', rule: 'Σε κάθε υπνοδωμάτιο: κουφώματα τουλάχιστον 10% και ανοίγματα τουλάχιστον 5% του εμβαδού του.', tips: ['Τα κουφώματα πρέπει να βλέπουν σε κοινόχρηστο χώρο, σε ακάλυπτο ή σε ανοικτό ημιυπαίθριο.'] },
-    height: { t: 'Ύψος τουλάχιστον 2,50 μ.', rule: 'Στα υπνοδωμάτια, στα καθιστικά και στην κουζίνα.', tips: ['Μετρήστε από το δάπεδο ως την οροφή στο πιο χαμηλό σημείο.'] },
-    ac: { t: 'Κλιματισμός για ψύξη και θέρμανση', rule: 'Τουλάχιστον στα υπνοδωμάτια, σταθερός ή φορητός.', tips: ['Δεν είναι υποχρεωτικός σε ορεινές περιοχές με υψόμετρο 600 μ. και άνω.', 'Αν δεν επιτρέπεται εξωτερική μονάδα στην όψη, η εγκύκλιος συστήνει φορητό κλιματιστικό.'] },
+    ins: { t: 'Ασφάλιση αστικής ευθύνης', law: 'Ασφάλιση αστικής ευθύνης για ζημιές ή ατυχήματα.', rule: 'Συμβόλαιο σε ισχύ για ζημιές ή ατυχήματα, από ασφαλιστική εταιρεία με άδεια.', more: ['Το συμβόλαιο το κάνει ο ιδιοκτήτης του ακινήτου.'], tips: ['Ελέγξτε ότι γράφει τη σωστή διεύθυνση και ότι καλύπτει βραχυχρόνια μίσθωση.', 'Χρειάζεται το συμβόλαιο, όχι μόνο η απόδειξη πληρωμής.'] },
+    yde: { t: 'Δήλωση ηλεκτρολόγου (ΥΔΕ)', law: 'Υπεύθυνη δήλωση ηλεκτρολόγου εγκαταστάτη και ρελέ διαρροής ή αντιηλεκτροπληξιακό ρελέ.', rule: 'Υπεύθυνη Δήλωση Εγκαταστάτη σε ισχύ, που βεβαιώνει ότι υπάρχει ρελέ διαρροής.', more: ['Δεν ορίζει διάρκεια ισχύος.'], tips: ['Βεβαιωθείτε ότι το έντυπο αναφέρει το ρελέ διαρροής ή αντιηλεκτροπληξιακό ρελέ.', 'Αν δεν βρίσκετε λήξη, ρωτήστε τον ηλεκτρολόγο σας πότε πρέπει να γίνει ο επόμενος έλεγχος.'] },
+    pest: { t: 'Πιστοποιητικό μυοκτονίας και απεντόμωσης', law: 'Πιστοποιητικό μυοκτονίας και απεντόμωσης.', rule: 'Σε ισχύ, από εταιρεία με άδεια.', more: ['Δεν ορίζει διάρκεια ισχύος.'], tips: ['Πρέπει να γράφει και τα δύο: μυοκτονία και απεντόμωση.', 'Δείτε τη λήξη που γράφει το δικό σας πιστοποιητικό.'] },
+    permit: { t: 'Οικοδομική άδεια ή τακτοποίηση', law: 'Το ακίνητο να είναι χώρος κύριας χρήσης. Δεν λέει με ποιο έγγραφο αποδεικνύεται.', rule: 'Δείχνει ότι ο χώρος είναι νόμιμος και κύριας χρήσης.', more: ['Κύριας χρήσης είναι τα υπνοδωμάτια, τα καθιστικά, οι κουζίνες και τα γραφεία.'], tips: ['Αν δεν την έχετε, ζητήστε αντίγραφο από τον μηχανικό σας ή από την πολεοδομία.'] },
+    ext: { t: 'Πυροσβεστήρες 6 κιλών', law: 'Πυροσβεστήρες. Δεν λέει πόσοι ή τι μέγεθος.', rule: 'Ένας φορητός ανά 100 τ.μ. μικτής επιφάνειας, ξηράς σκόνης ή νερού.', more: ['Κατασβεστική ικανότητα 21A-113B-C.'], tips: ['Στρογγυλοποιούμε προς τα πάνω: για 101 ως 200 τ.μ. μετράμε δύο.', 'Φωτογραφίστε τον έτσι ώστε να διαβάζεται η ετικέτα.'] },
+    smoke: { t: 'Ανιχνευτές καπνού', law: 'Ανιχνευτές καπνού. Δεν λέει πόσοι ή πού.', rule: 'Αυτόνομοι, στην οροφή, στα υπνοδωμάτια και στην κουζίνα.', more: ['Να καλύπτουν τουλάχιστον τα τετραγωνικά αυτών των χώρων.'], tips: ['Μετράμε έναν για κάθε υπνοδωμάτιο και έναν για την κουζίνα, γιατί η εγκύκλιος δεν δίνει αριθμό. Για μεγάλο δωμάτιο δείτε την κάλυψη που γράφει ο κατασκευαστής.', 'Φωτογραφίστε κάθε ανιχνευτή στη θέση του.'] },
+    exit: { t: 'Φωτιστικό ασφαλείας και σήμανση εξόδου', law: 'Ενδείξεις σήμανσης διαφυγής. Το φωτιστικό ασφαλείας το προσθέτει η εγκύκλιος.', rule: 'Σε όλες τις εξόδους.', tips: ['Φωτογραφίστε κάθε έξοδο, να φαίνονται το φωτιστικό και η σήμανση.'] },
+    aid: { t: 'Φαρμακείο πρώτων βοηθειών', law: 'Φαρμακείο με είδη πρώτων βοηθειών.', rule: 'Τα δέκα είδη της εγκυκλίου και επιγραφή στα ελληνικά και στα αγγλικά.', tips: ['Φωτογραφίστε το κουτί κλειστό και ανοιχτό, με τις ετικέτες προς τα έξω.'] },
+    phones: { t: 'Τηλέφωνα έκτακτης ανάγκης', law: 'Οδηγός με τηλέφωνα πρώτης ανάγκης.', rule: 'Κατάλογος μέσα στο ακίνητο, με νοσοκομείο και ταξί της περιοχής.', tips: ['Συμπληρώστε τα δύο τοπικά τηλέφωνα και τυπώστε το έτοιμο φύλλο.'] },
+    light: { t: 'Φυσικός φωτισμός και αερισμός', law: 'Φυσικός φωτισμός και αερισμός. Δεν δίνει ποσοστά.', rule: 'Σε κάθε υπνοδωμάτιο: κουφώματα τουλάχιστον 10% και ανοίγματα τουλάχιστον 5% του εμβαδού του.', more: ['Τα κουφώματα πρέπει να βλέπουν σε κοινόχρηστο χώρο, σε ακάλυπτο ή σε ανοικτό ημιυπαίθριο.'], tips: ['Ζητήστε από μηχανικό βεβαίωση με τα ποσοστά για κάθε υπνοδωμάτιο.'] },
+    height: { t: 'Ύψος τουλάχιστον 2,50 μ.', law: 'Χώροι κύριας χρήσης. Δεν αναφέρει ύψος.', rule: 'Στα υπνοδωμάτια, στα καθιστικά και στην κουζίνα.', more: ['Μια υποσημείωση γράφει ότι πριν από τον ΝΟΚ το ελάχιστο ήταν 2,40 μ. Δεν λέει αν αυτό αρκεί για τα παλιά κτίρια.'], tips: ['Μετρήστε από το δάπεδο ως την οροφή στο πιο χαμηλό σημείο.', 'Αν το κτίριο είναι παλιό και έχει ύψος από 2,40 ως 2,50 μ., ρωτήστε μηχανικό ή την υπηρεσία που σας ειδοποίησε. Εδώ δεν το δεχόμαστε για έτοιμο.'] },
+    ac: { t: 'Κλιματισμός για ψύξη και θέρμανση', law: 'Κλιματισμός. Δεν λέει σε ποιους χώρους.', rule: 'Τουλάχιστον στα υπνοδωμάτια, σταθερός ή φορητός.', more: ['Δεν είναι υποχρεωτικός σε ορεινές περιοχές με υψόμετρο 600 μ. και άνω.', 'Συστήνει φορητό κλιματιστικό όπου δεν επιτρέπεται εξωτερική μονάδα στην όψη.'], tips: ['Κρατήστε φωτογραφία ή τιμολόγιο για κάθε κλιματιστικό.'] },
   },
   kit: {
     peroxide: 'Οξυζενέ, τουλάχιστον 50 cc', iodine: 'Διάλυμα ιωδιούχου ποβιδόνης 10%, τουλάχιστον 30 ml', gauze: '5 αποστειρωμένες γάζες σε διαφορετικά μεγέθη', plaster: 'Λευκό υφασμάτινο λευκοπλάστ, πλάτος τουλάχιστον 3 εκ., 1 κουτί',
@@ -52,26 +56,30 @@ const el = {
 
   l: {
     h1: 'Όλα όσα ζητά ο έλεγχος για το Airbnb σας, σε έναν φάκελο',
-    sub: 'Το Υπουργείο Τουρισμού ειδοποιεί με email και ζητά τα δικαιολογητικά. Εδώ τα μαζεύετε από πριν, βλέπετε τι λείπει και στέλνετε ένα PDF.',
+    sub: 'Ο νόμος σας δίνει τουλάχιστον 10 ημέρες από την ειδοποίηση. Μαζέψτε εδώ τα δικαιολογητικά από πριν, δείτε τι λείπει και στείλτε ένα PDF.',
     go: 'Φτιάξτε τον φάκελό σας', mine: 'Ανοίξτε τον φάκελό σας', ex: 'Δείτε ένα παράδειγμα', free: 'Ξεκινάτε αμέσως, χωρίς λογαριασμό.', stays: 'Χωρίς λογαριασμό. Τα έγγραφα μένουν στη συσκευή σας.',
-    cover: 'Περιεχόμενα', coverNote: 'Παράδειγμα με φανταστικό ακίνητο',
-    planH: 'Όταν έρθει το email, έχετε τουλάχιστον 10 ημέρες',
-    plan: [['Γράφετε πότε ήρθε', 'Η σελίδα μετρά αντίστροφα και βάζει πρώτα όσα λείπουν.'], ['Συμπληρώνετε τα κενά', 'Φωτογραφίζετε με το κινητό ή ανεβάζετε PDF. Η σελίδα ελέγχει αν το έγγραφο είναι το σωστό και αν γράφει όσα πρέπει.'], ['Στέλνετε τον φάκελο', 'Ένα PDF με όλα τα έγγραφα μέσα και μια έτοιμη απάντηση για το email.']],
-    rulesH: 'Τι ελέγχουν', rulesP: 'Δώδεκα πράγματα για κάθε ακίνητο. Ισχύουν από την 1η Οκτωβρίου 2025.', list: 'Τυπώστε τη λίστα', guide: 'Διαβάστε τον οδηγό',
+    cover: 'Περιεχόμενα', coverNote: 'Παράδειγμα με φανταστικό ακίνητο.', coverOpen: 'Ανοίξτε το και δοκιμάστε', coverTodo: 'Θέλουν προσοχή', coverDone: 'Ελέγχθηκαν',
+    planH: 'Από την ειδοποίηση έχετε τουλάχιστον 10 ημέρες',
+    plan: [['Γράφετε πότε ήρθε', 'Η σελίδα μετρά αντίστροφα και βάζει πρώτα όσα λείπουν.'], ['Συμπληρώνετε τα κενά', 'Φωτογραφίζετε με το κινητό ή ανεβάζετε PDF. Η σελίδα ελέγχει αν το έγγραφο είναι το σωστό και αν γράφει όσα πρέπει.'], ['Στέλνετε τον φάκελο', 'Ένα PDF με όλα τα έγγραφα μέσα και μια έτοιμη απάντηση.']],
+    rulesH: 'Τι ελέγχουν', rulesP: 'Δώδεκα πράγματα για κάθε ακίνητο, από την 1η Οκτωβρίου 2025. Κάτω από το καθένα γράφουμε ποιος το ζητά.',
+    by: { law: 'Νόμος', circular: 'Εγκύκλιος', own: 'Δική μας συμβουλή', para: x => `άρθρο 3, παρ. 1${x}` }, byLine: (x, named) => (named ? `Νόμος, παρ. 1${x}. Λεπτομέρειες: εγκύκλιος.` : `Εγκύκλιος, για τον νόμο, παρ. 1${x}.`),
+    byH: 'Ποιος λέει τι', byP: [['Νόμος', 'Ό,τι γράφει το άρθρο 3 του ν. 5170/2025. Αυτό είναι η υποχρέωση.'], ['Εγκύκλιος', 'Πώς εξηγεί το Υπουργείο Τουρισμού τον νόμο: αριθμοί, μεγέθη, έγγραφα.'], ['Δική μας συμβουλή', 'Πρακτική βοήθεια ή δική μας ερμηνεία. Δεν δεσμεύει κανέναν.']], list: 'Τυπώστε τη λίστα', guide: 'Διαβάστε τον οδηγό',
     finesH: 'Τι κοστίζει μια παράβαση', fines: [['€5.000', 'Την πρώτη φορά, ακόμα κι αν λείπει ένα μόνο'], ['€10.000', 'Αν βρεθεί παράβαση ξανά μέσα σε έναν χρόνο'], ['€20.000', 'Για κάθε επόμενη ίδια παράβαση']],
-    newsH: 'Τι αλλάζει', news: 'Στις 10 Δεκεμβρίου 2026 έγινε γνωστό ότι το Υπουργείο ετοιμάζει απόφαση που θα επιτρέπει πρόστιμο και χωρίς επίσκεψη, όταν η παράβαση φαίνεται από τα έγγραφα. Δεν έχει δημοσιευτεί ακόμα.', newsLink: 'Διαβάστε το δημοσίευμα',
+    nowH: 'Τι ισχύει και τι ετοιμάζεται', now: 'Ισχύει σήμερα', nowP: ['Πριν από επιτόπιο έλεγχο ο διαχειριστής ενημερώνεται τουλάχιστον 10 ημέρες νωρίτερα, με κάθε πρόσφορο τρόπο. Ο νόμος δεν ορίζει ότι θα είναι email.', 'Στους πρώτους ελέγχους η ειδοποίηση ήρθε με email από τις Περιφερειακές Υπηρεσίες Τουρισμού, σύμφωνα με το bnbnews.gr.'], nowLink: 'Διαβάστε το άρθρο 3',
+    newsH: 'Πρόταση, δεν ισχύει ακόμα', news: 'Στις 10 Δεκεμβρίου 2026 το bnbnews.gr έγραψε ότι ετοιμάζεται υπουργική απόφαση για πρόστιμο και χωρίς επίσκεψη, όταν η παράβαση φαίνεται από τα έγγραφα. Δεν έχει δημοσιευτεί, και μέχρι τότε ισχύει η σημερινή διαδικασία.', newsLink: 'Διαβάστε το δημοσίευμα',
     faqH: 'Ερωτήσεις',
     faq: [
       ['Είναι επίσημη σελίδα;', 'Όχι. Είναι ανεξάρτητο εργαλείο και δεν συνδέεται με το Υπουργείο Τουρισμού, την ΑΑΔΕ ή την Airbnb. Οι πληροφορίες δεν είναι νομική συμβουλή.'],
       ['Πού μένουν τα έγγραφά μου;', 'Χωρίς λογαριασμό, μόνο στη συσκευή σας. Με λογαριασμό, κρυπτογραφημένα σε βάση δεδομένων στην Ευρωπαϊκή Ένωση. Τα διαγράφετε όποτε θέλετε.'],
       ['Τι γίνεται αν μου λείπει κάτι;', 'Ο φάκελος το δείχνει πρώτο. Τίποτα δεν παίρνει ✓ χωρίς αρχείο που το αποδεικνύει, και το PDF γράφει μόνο όσα έχετε.'],
       ['Έχω πολλά ακίνητα. Γίνεται;', 'Ναι. Επικολλάτε τη λίστα σας από το Excel, κάθε ακίνητο παίρνει τη δική του καρτέλα και βλέπετε ποιο χρειάζεται προσοχή.'],
-      ['Έρχονται οι ελεγκτές χωρίς προειδοποίηση;', 'Ο νόμος προβλέπει ενημέρωση τουλάχιστον 10 ημέρες πριν. Ο ελεγκτής πρέπει να έχει υπηρεσιακή ταυτότητα και γραπτή εντολή ελέγχου.'],
+      ['Έρχονται οι ελεγκτές χωρίς προειδοποίηση;', 'Όχι. Ο νόμος προβλέπει ενημέρωση τουλάχιστον 10 ημέρες πριν, με κάθε πρόσφορο τρόπο. Ο ελεγκτής πρέπει να έχει υπηρεσιακή ταυτότητα και γραπτή εντολή ελέγχου.'],
       ['Ποιος πληρώνει το πρόστιμο;', 'Ο διαχειριστής του ακινήτου. Πρόστιμο υπάρχει και όταν κάποιος δεν επιτρέπει την είσοδο στους ελεγκτές.'],
     ],
     onDevice: 'Μόνο στη συσκευή σας. Δεν ανεβαίνουν πουθενά, ούτε σε εμάς. Κρατήστε ένα αντίγραφο, γιατί ο browser μπορεί να τα σβήσει. Με αυτό τα ανοίγετε κι από άλλη συσκευή.',
+    safeH: 'Τα έγγραφα μένουν σε εσάς. Κρατήστε και αντίγραφο.', safe: [['Μένουν στη συσκευή σας', 'Δεν ανεβαίνουν πουθενά και δεν τα βλέπει κανείς άλλος, ούτε εμείς.'], ['Μπορεί να σβηστούν', 'Αν καθαρίσετε τα δεδομένα του browser ή αλλάξετε συσκευή, χάνονται. Σε iPhone και Safari μπορεί να σβηστούν αν δεν ανοίξετε τη σελίδα για 7 ημέρες.'], ['Ένα αρχείο τα φέρνει πίσω', 'Το αντίγραφο έχει όλα τα ακίνητα και τα έγγραφά τους. Το αποθηκεύετε με το κουμπί πάνω από τη λίστα σας και το ανοίγετε σε όποια συσκευή θέλετε.']], safeGo: 'Έχω ήδη αντίγραφο',
     srcH: 'Από πού προέρχονται οι κανόνες',
-    src: [['Νόμος 5170/2025, άρθρο 3', LINKS.law, 'Προδιαγραφές, προειδοποίηση και πρόστιμα'], ['Εγκύκλιος 19567/2025', LINKS.circular, 'Υπουργείο Τουρισμού, 25 Σεπτεμβρίου 2025'], ['bnbnews.gr, 10 Δεκεμβρίου 2026', LINKS.news, 'Οι πρώτοι έλεγχοι και η νέα απόφαση']],
+    src: [['Νόμος 5170/2025, άρθρο 3', LINKS.law, 'Προδιαγραφές, προειδοποίηση και πρόστιμα'], ['Εγκύκλιος 19567/2025', LINKS.circular, 'Υπουργείο Τουρισμού, 25 Σεπτεμβρίου 2025'], ['bnbnews.gr, 10 Δεκεμβρίου 2026', LINKS.news, 'Οι πρώτοι έλεγχοι και η απόφαση που ετοιμάζεται'], ['Ο.3001/2025 της ΑΑΔΕ', LINKS.aade, 'Κοινοποίηση του άρθρου 3 από την ΑΑΔΕ']],
     checked: d => `Τελευταίος έλεγχος των κανόνων: ${d}.`,
   },
 
@@ -90,12 +98,12 @@ const el = {
     room: 'Εμβαδόν υπνοδωματίου σε τ.μ.', roomOut: (a, b) => `Χρειάζεται κουφώματα τουλάχιστον ${a} τ.μ., που ανοίγουν τουλάχιστον ${b} τ.μ.`,
     of: n => `από ${n} ελέγχθηκαν`, all12: 'Ο φάκελος είναι πλήρης.', allMine: 'Δεν λείπει τίποτα.', mineN: n => (n === 1 ? '1 το βεβαιώνετε εσείς.' : `${n} τα βεβαιώνετε εσείς.`), left: n => (n === 1 ? 'Μένει 1 εκκρεμότητα.' : `Μένουν ${n} εκκρεμότητες.`), soonN: n => (n === 1 ? '1 έγγραφο λήγει μέσα σε 30 ημέρες.' : `${n} έγγραφα λήγουν μέσα σε 30 ημέρες.`),
     nextOut: (t, d) => `Επόμενη λήξη: ${t}, ${d}.`, stamp: 'ΠΛΗΡΗΣ',
-    noticeH: 'Ήρθε email ελέγχου;', noticeP: 'Γράψτε πότε ήρθε και ξεκινά η αντίστροφη μέτρηση.', noticeGo: 'Ναι, ήρθε', on: 'Ημερομηνία ειδοποίησης', due: 'Προθεσμία, αν τη γράφει', ref: 'Αριθμός πρωτοκόλλου', office: 'Υπηρεσία που το έστειλε', more: 'Στοιχεία της ειδοποίησης',
-    leftDays: n => (n === 0 ? 'Σήμερα' : n === 1 ? '1 ημέρα' : `${n} ημέρες`), leftTo: (n, d) => (n === 0 ? `Τελευταία ημέρα, ${d}` : n === 1 ? `Μένει έως ${d}` : `Μένουν έως ${d}`), over: d => `Η προθεσμία πέρασε στις ${d}`, overH: 'Εκπρόθεσμο', min: 'Υπολογίζεται με το ελάχιστο των 10 ημερών. Αν το email γράφει άλλη ημερομηνία, ισχύει εκείνη.',
+    noticeH: 'Ήρθε ειδοποίηση ελέγχου;', noticeP: 'Γράψτε πότε ήρθε και ξεκινά η αντίστροφη μέτρηση.', noticeGo: 'Ναι, ήρθε', on: 'Ημερομηνία ειδοποίησης', due: 'Προθεσμία, αν τη γράφει', ref: 'Αριθμός πρωτοκόλλου', office: 'Υπηρεσία που την έστειλε', more: 'Στοιχεία της ειδοποίησης',
+    leftDays: n => (n === 0 ? 'Σήμερα' : n === 1 ? '1 ημέρα' : `${n} ημέρες`), leftTo: (n, d) => (n === 0 ? `Τελευταία ημέρα, ${d}` : n === 1 ? `Μένει έως ${d}` : `Μένουν έως ${d}`), over: d => `Η προθεσμία πέρασε στις ${d}`, overH: 'Εκπρόθεσμο', min: 'Υπολογίζεται με το ελάχιστο των 10 ημερών. Αν η ειδοποίηση γράφει άλλη ημερομηνία, ισχύει εκείνη.',
     next: t => `Επόμενο: ${t}`, first: 'Πρώτα αυτά', sentOn: d => `Στάλθηκε στις ${d}`, noticeNew: 'Νέα ειδοποίηση', noticeOff: 'Διαγραφή ειδοποίησης',
     send: 'Δείτε και στείλτε τον φάκελο', remindH: 'Υπενθυμίσεις', remindCal: 'Βάλτε τις λήξεις στο ημερολόγιό σας, με υπενθύμιση 30 και 7 ημέρες πριν.', remindMail: 'Σας γράφουμε email 30 και 7 ημέρες πριν λήξει κάτι, και την ημέρα που λήγει.', cal: 'Προσθήκη στο ημερολόγιο', noDates: 'Συμπληρώστε μια ημερομηνία λήξης για να βγει υπενθύμιση.',
     keepH: 'Μην τον χάσετε', keepP: 'Ο φάκελος μένει μόνο σε αυτή τη συσκευή και ο browser μπορεί να τον σβήσει. Με λογαριασμό μένει αποθηκευμένος και τον ανοίγετε από παντού.', keep: 'Αποθήκευση σε λογαριασμό',
-    copyH: 'Κρατήστε αντίγραφο', copyP: 'Ο φάκελος μένει μόνο σε αυτή τη συσκευή και ο browser μπορεί να τον σβήσει. Με ένα αντίγραφο τον ανοίγετε ξανά, κι από άλλη συσκευή.', copyApple: 'Αυτός ο browser μπορεί να σβήσει τον φάκελο αν δεν τον ανοίξετε για 7 ημέρες. Με ένα αντίγραφο τον ανοίγετε ξανά, κι από άλλη συσκευή.', copyIcon: 'Ο φάκελος μένει μόνο σε αυτή τη συσκευή. Με ένα αντίγραφο τον ανοίγετε ξανά αν την αλλάξετε ή τη χάσετε.', copyLast: d => `Τελευταίο αντίγραφο: ${d}.`, copyOld: 'Έχετε κάνει αλλαγές από τότε.',
+    copyNone: 'Δεν έχετε αντίγραφο.', copyNoneP: 'Αν σβήσει ο browser τα δεδομένα του, ο φάκελος χάνεται.', copyFine: 'Είναι ενημερωμένο.', copyH: 'Κρατήστε αντίγραφο', copyP: 'Ο φάκελος μένει μόνο σε αυτή τη συσκευή και ο browser μπορεί να τον σβήσει. Με ένα αντίγραφο τον ανοίγετε ξανά, κι από άλλη συσκευή.', copyApple: 'Αυτός ο browser μπορεί να σβήσει τον φάκελο αν δεν τον ανοίξετε για 7 ημέρες. Με ένα αντίγραφο τον ανοίγετε ξανά, κι από άλλη συσκευή.', copyIcon: 'Ο φάκελος μένει μόνο σε αυτή τη συσκευή. Με ένα αντίγραφο τον ανοίγετε ξανά αν την αλλάξετε ή τη χάσετε.', copyLast: d => `Τελευταίο αντίγραφο: ${d}.`, copyOld: 'Έχετε κάνει αλλαγές από τότε.',
     homeH: 'Για να μη σβήνει στο iPhone', home: ['Αποθηκεύστε ένα αντίγραφο.', 'Πατήστε «Κοινή χρήση» και μετά «Προσθήκη στην οθόνη Αφετηρίας».', 'Ανοίξτε τη σελίδα από το νέο εικονίδιο και ανοίξτε εκεί το αντίγραφο.'], install: 'Εγκατάσταση ως εφαρμογή', installP: 'Ανοίγει από δικό της εικονίδιο, και χωρίς σύνδεση.', backup: 'Αποθήκευση αντιγράφου', open: 'Άνοιγμα αντιγράφου', allCopy: 'Αντίγραφο', allCopyP: 'Ένα αρχείο με όλα τα ακίνητα και τα έγγραφά τους.',
     restoreP: (n, d) => `${n === 1 ? 'Βρήκα 1 ακίνητο' : `Βρήκα ${n} ακίνητα`}${d ? ` σε αντίγραφο της ${d}` : ''}.`, restoreNew: 'Θα προστεθεί', restoreOld: 'Θα αντικαταστήσει αυτό που έχετε εδώ', restoreGo: 'Άνοιγμα', opening: (a, b) => `Ακίνητο ${a} από ${b}…`, restored: n => (n === 1 ? 'Το ακίνητο άνοιξε.' : `Άνοιξαν ${n} ακίνητα.`), filesN: n => many(n, 'αρχείο', 'αρχεία'),
     manyH: 'Έχετε πολλά ακίνητα;', manyP: 'Αντιγράψτε τις γραμμές από το Excel και επικολλήστε τις εδώ. Στήλες: όνομα, ΑΜΑ, διεύθυνση, τ.μ., υπνοδωμάτια.', manyGo: n => (n === 1 ? 'Προσθήκη 1 ακινήτου' : `Προσθήκη ${n} ακινήτων`), manyNone: 'Δεν βρήκα ακίνητα σε αυτό το κείμενο.', manyHere: 'υπάρχει ήδη', haveH: 'Έχετε αντίγραφο;', haveP: 'Ανοίξτε το για να συνεχίσετε από άλλη συσκευή.', find: 'Αναζήτηση ακινήτου', findNone: 'Κανένα ακίνητο δεν ταιριάζει.',
@@ -139,7 +147,7 @@ const el = {
     share: 'Αποστολή του PDF', shareP: 'Με email ή μήνυμα, από το κινητό σας.',
     copy: 'Για να ανοίξετε ξανά τον φάκελο αργότερα ή από άλλη συσκευή, κρατήστε και αντίγραφο.',
     zip: 'Πρωτότυπα σε ZIP', zipP: 'Τα αρχεία όπως τα ανεβάσατε. Στείλτε τα κι αυτά αν έχουν ψηφιακή υπογραφή, γιατί στο ενιαίο PDF η υπογραφή δεν ελέγχεται.',
-    mailH: 'Η απάντηση στο email', mailP: 'Διαβάστε τη, διορθώστε ό,τι θέλετε και επικολλήστε τη στην απάντησή σας.', mailTo: 'Άνοιγμα στο email', mailEn: 'Τι γράφει, στα αγγλικά',
+    mailH: 'Η απάντηση στην ειδοποίηση', mailP: 'Διαβάστε τη, διορθώστε ό,τι θέλετε και στείλτε τη με τον τρόπο που ζητά η ειδοποίηση.', mailTo: 'Άνοιγμα στο email', mailEn: 'Τι γράφει, στα αγγλικά',
     sent: 'Το έστειλα σήμερα', sentOk: d => `Σημειώθηκε ότι στάλθηκε στις ${d}.`,
     lacks: l => `Λείπουν από το εξώφυλλο: ${l}.`, zipped: (n, s) => `Έτοιμο: ${many(n, 'αρχείο', 'αρχεία')}, ${s}.`,
   },
@@ -177,7 +185,7 @@ const el = {
 
   g: {
     title: 'Έλεγχος Airbnb: οι 12 προδιαγραφές αναλυτικά', text: 'Τι πρέπει να έχει ένα ακίνητο βραχυχρόνιας μίσθωσης: ασφάλιση, ΥΔΕ, πυροσβεστήρες, ανιχνευτές καπνού, φαρμακείο και τα υπόλοιπα, ένα ένα. Με τα πρόστιμα και τις πηγές.',
-    h1: 'Τι πρέπει να έχει το ακίνητό σας για τον έλεγχο', intro: 'Από την 1η Οκτωβρίου 2025 ο νόμος 5170/2025 και η εγκύκλιος του Υπουργείου Τουρισμού ζητούν δώδεκα πράγματα από κάθε ακίνητο βραχυχρόνιας μίσθωσης. Εδώ είναι ένα ένα, με όσα βοηθούν να τα συγκεντρώσετε.',
+    h1: 'Τι πρέπει να έχει το ακίνητό σας για τον έλεγχο', intro: 'Από την 1η Οκτωβρίου 2025 ο νόμος 5170/2025 και η εγκύκλιος του Υπουργείου Τουρισμού ζητούν δώδεκα πράγματα από κάθε ακίνητο βραχυχρόνιας μίσθωσης. Στο καθένα χωρίζουμε τι λέει ο νόμος, τι προσθέτει η εγκύκλιος και τι είναι δική μας συμβουλή.',
     contents: 'Στον οδηγό', how: 'Πώς γίνεται ο έλεγχος', kit: 'Το κουτί έχει μέσα:', numbers: 'Ο κατάλογος γράφει:', local: 'Και τα τηλέφωνα του νοσοκομείου και των ταξί της περιοχής σας.', note: 'Οι πληροφορίες δεν είναι νομική συμβουλή.', cta: 'Φτιάξτε έναν φάκελο ανά ακίνητο. Δείχνει τι σας λείπει και βγάζει ένα PDF για την απάντηση.',
   },
   foot: { guide: 'Οδηγός', privacy: 'Απόρρητο', terms: 'Όροι χρήσης', contact: 'Επικοινωνία', free: 'Ανεξάρτητο εργαλείο. Δεν συνδέεται με το Υπουργείο Τουρισμού, την ΑΑΔΕ ή την Airbnb.' },
@@ -189,10 +197,10 @@ const el = {
   },
 
   mail: {
-    hi: 'Γεια σας,', bye: 'Φάκελος Ελέγχου', verifyS: 'Επιβεβαιώστε το email σας', verify: 'Πατήστε τον σύνδεσμο για να σας στέλνουμε υπενθυμίσεις πριν λήξει κάποιο έγγραφο.', verifyGo: 'Επιβεβαίωση email', resetS: 'Σύνδεσμος για νέο κωδικό', reset: 'Ζητήθηκε νέος κωδικός για τον λογαριασμό σας. Ο σύνδεσμος ισχύει για μία ώρα. Αν δεν το ζητήσατε εσείς, αγνοήστε αυτό το email.', resetGo: 'Διαλέξτε νέο κωδικό',
+    hi: 'Γεια σας,', bye: NAME.el, verifyS: 'Επιβεβαιώστε το email σας', verify: 'Πατήστε τον σύνδεσμο για να σας στέλνουμε υπενθυμίσεις πριν λήξει κάποιο έγγραφο.', verifyGo: 'Επιβεβαίωση email', resetS: 'Σύνδεσμος για νέο κωδικό', reset: 'Ζητήθηκε νέος κωδικός για τον λογαριασμό σας. Ο σύνδεσμος ισχύει για μία ώρα. Αν δεν το ζητήσατε εσείς, αγνοήστε αυτό το email.', resetGo: 'Διαλέξτε νέο κωδικό',
     dueS: n => (n === 1 ? 'Ένα έγγραφο χρειάζεται ανανέωση' : `${n} έγγραφα χρειάζονται ανανέωση`), noticeS: n => (n < 0 ? 'Η προθεσμία του ελέγχου πέρασε' : n === 0 ? 'Σήμερα λήγει η προθεσμία του ελέγχου' : `Έλεγχος: ${n === 1 ? 'μένει 1 ημέρα' : `μένουν ${n} ημέρες`}`), due: 'Δείτε τι λήγει:', noticeP: (p, d) => `${p}: η προθεσμία για τον φάκελο είναι ${d} και δεν έχετε σημειώσει ότι τον στείλατε.`, go: 'Ανοίξτε τον φάκελο', off: 'Σταματήστε τα email από τη σελίδα του λογαριασμού σας.',
   },
-  ics: { ends: (t, p) => `Λήγει: ${t}, ${p}`, due: p => `Προθεσμία ελέγχου, ${p}`, name: 'Φάκελος Ελέγχου' },
+  ics: { ends: (t, p) => `Λήγει: ${t}, ${p}`, due: p => `Προθεσμία ελέγχου, ${p}`, name: NAME.el },
 
   privacy: (c, who, accounts) => [
     ['Απόρρητο', [`Ισχύει από 27 Δεκεμβρίου 2026.${who ? ` Υπεύθυνος επεξεργασίας: ${who}.` : ''}${c ? ` Επικοινωνία: ${c}.` : ''}`]],
@@ -212,7 +220,7 @@ const el = {
 };
 
 const en = {
-  brand: 'Inspection File', other: 'Ελληνικά', home: 'Home',
+  brand: NAME.en, other: 'Ελληνικά', home: 'Home',
   nav: { rules: 'What they check', faq: 'Questions', login: 'Log in', signup: 'Create account', account: 'Account', file: 'My file', admin: 'Admin', skip: 'Skip to content', main: 'Menu', foot: 'Information' },
   b: { save: 'Save', cancel: 'Cancel', close: 'Close', back: 'Back', retry: 'Try again', undo: 'Undo', del: 'Delete', copy: 'Copy', copied: 'Copied', edit: 'Change', yes: 'Yes', no: 'No' },
   saving: { busy: 'Saving…', done: 'Saved', failed: 'Not saved. Check your connection.' },
@@ -220,24 +228,24 @@ const en = {
   days: n => many(n, 'day', 'days'),
 
   title: {
-    home: 'Inspection File: your Airbnb inspection paperwork for Greece in one PDF',
+    home: `${NAME.en}: your Airbnb inspection paperwork for Greece in one PDF`,
     homeText: 'The 12 things a short-term rental inspection in Greece asks for, in one file per property. See what is missing, get a reminder before anything expires and send one PDF.',
   },
 
   groups: { docs: 'Documents', gear: 'Safety equipment', space: 'The space' },
   items: {
-    ins: { t: 'Public liability insurance', rule: 'A policy in force for damage or accidents, from a licensed insurer.', tips: ['The property’s owner takes out the policy.', 'Check that it shows the right address and covers short-term rental.', 'You need the policy itself, not only the payment receipt.'] },
-    yde: { t: 'Electrician’s declaration (ΥΔΕ)', rule: 'In force, confirming that a residual-current device is fitted.', tips: ['A licensed electrician issues it.', 'Make sure the form mentions the residual-current device (ρελέ διαρροής).', 'If you can’t find an expiry date, ask your electrician when the next check is due.'] },
-    pest: { t: 'Pest and rodent control certificate', rule: 'In force, from a licensed company.', tips: ['It must cover both rodents (μυοκτονία) and insects (απεντόμωση).', 'The circular sets no duration. Go by the expiry date on your own certificate.'] },
-    permit: { t: 'Building permit or legalisation', rule: 'Shows the space is legal and approved for primary use.', tips: ['Primary use means bedrooms, living rooms, kitchens and offices.', 'If you don’t have it, ask your engineer or the planning office for a copy.'] },
-    ext: { t: '6 kg fire extinguishers', rule: 'One portable extinguisher per 100 m² of gross area, dry powder or water.', tips: ['At least 6 kg, rated 21A-113B-C. The label says so.', 'Take the photo so that the label can be read.'] },
-    smoke: { t: 'Smoke detectors', rule: 'Stand-alone, on the ceiling, in the bedrooms and the kitchen.', tips: ['They must cover the whole area. For a large room, check the coverage the maker states.', 'Photograph each detector in its place.'] },
-    exit: { t: 'Emergency light and exit sign', rule: 'At every exit.', tips: ['Photograph each exit so that both the light and the sign show.'] },
-    aid: { t: 'First-aid kit', rule: 'The ten items in the circular, and a label in Greek and English.', tips: ['Photograph the box closed and open, with the labels facing out.'] },
-    phones: { t: 'Emergency phone list', rule: 'A list inside the property, with the local hospital and taxi.', tips: ['Fill in the two local numbers and print the ready sheet.'] },
-    light: { t: 'Natural light and ventilation', rule: 'In every bedroom: windows at least 10% and openings at least 5% of its floor area.', tips: ['Windows must face a common area, an uncovered open area or an open semi-outdoor space.'] },
-    height: { t: 'Ceilings at least 2.50 m', rule: 'In bedrooms, living rooms and the kitchen.', tips: ['Measure from floor to ceiling at the lowest point.'] },
-    ac: { t: 'Heating and cooling', rule: 'At least in the bedrooms, fixed or portable.', tips: ['Not required in mountain areas at an altitude of 600 m or higher.', 'Where an outdoor unit isn’t allowed on the façade, the circular suggests a portable one.'] },
+    ins: { t: 'Public liability insurance', law: 'Liability insurance for damage or accidents.', rule: 'A policy in force for damage or accidents, from a licensed insurer.', more: ['The property’s owner takes out the policy.'], tips: ['Check that it shows the right address and covers short-term rental.', 'You need the policy itself, not only the payment receipt.'] },
+    yde: { t: 'Electrician’s declaration (ΥΔΕ)', law: 'An electrician’s declaration and a residual-current device.', rule: 'In force, confirming that a residual-current device is fitted.', more: ['It sets no duration.'], tips: ['Make sure the form mentions the residual-current device (ρελέ διαρροής).', 'If you can’t find an expiry date, ask your electrician when the next check is due.'] },
+    pest: { t: 'Pest and rodent control certificate', law: 'A certificate of rodent and insect control.', rule: 'In force, from a licensed company.', more: ['It sets no duration.'], tips: ['It must name both rodents (μυοκτονία) and insects (απεντόμωση).', 'Go by the expiry date on your own certificate.'] },
+    permit: { t: 'Building permit or legalisation', law: 'The property must be a space of primary use. It doesn’t say which document proves it.', rule: 'Shows the space is legal and approved for primary use.', more: ['Primary use means bedrooms, living rooms, kitchens and offices.'], tips: ['If you don’t have it, ask your engineer or the planning office for a copy.'] },
+    ext: { t: '6 kg fire extinguishers', law: 'Fire extinguishers. It doesn’t say how many or what size.', rule: 'One portable extinguisher per 100 m² of gross area, dry powder or water.', more: ['Rated 21A-113B-C.'], tips: ['We round up: for 101 to 200 m² we count two.', 'Take the photo so that the label can be read.'] },
+    smoke: { t: 'Smoke detectors', law: 'Smoke detectors. It doesn’t say how many or where.', rule: 'Stand-alone, on the ceiling, in the bedrooms and the kitchen.', more: ['They must cover at least the floor area of these rooms.'], tips: ['We count one for each bedroom and one for the kitchen, because the circular gives no number. For a large room, check the coverage the maker states.', 'Photograph each detector in its place.'] },
+    exit: { t: 'Emergency light and exit sign', law: 'Escape signs. The emergency light is added by the circular.', rule: 'At every exit.', tips: ['Photograph each exit so that both the light and the sign show.'] },
+    aid: { t: 'First-aid kit', law: 'A kit with first-aid supplies.', rule: 'The ten items in the circular, and a label in Greek and English.', tips: ['Photograph the box closed and open, with the labels facing out.'] },
+    phones: { t: 'Emergency phone list', law: 'A guide with emergency phone numbers.', rule: 'A list inside the property, with the local hospital and taxi.', tips: ['Fill in the two local numbers and print the ready sheet.'] },
+    light: { t: 'Natural light and ventilation', law: 'Natural light and ventilation. It gives no percentages.', rule: 'In every bedroom: windows at least 10% and openings at least 5% of its floor area.', more: ['Windows must face a common area, an uncovered open area or an open semi-outdoor space.'], tips: ['Ask an engineer for a statement with the percentages for each bedroom.'] },
+    height: { t: 'Ceilings at least 2.50 m', law: 'Spaces of primary use. It doesn’t mention a height.', rule: 'In bedrooms, living rooms and the kitchen.', more: ['A footnote says that the minimum was 2.40 m before the current building code (ΝΟΚ). It doesn’t say whether that is enough for older buildings.'], tips: ['Measure from floor to ceiling at the lowest point.', 'If the building is old and the height is between 2.40 and 2.50 m, ask an engineer or the office that notified you. Here it doesn’t count as ready.'] },
+    ac: { t: 'Heating and cooling', law: 'Air conditioning. It doesn’t say in which rooms.', rule: 'At least in the bedrooms, fixed or portable.', more: ['Not required in mountain areas at an altitude of 600 m or higher.', 'It suggests a portable unit where an outdoor one isn’t allowed on the façade.'], tips: ['Keep a photo or an invoice for every unit.'] },
   },
   kit: {
     peroxide: 'Hydrogen peroxide, at least 50 cc', iodine: 'Povidone-iodine solution 10%, at least 30 ml', gauze: '5 sterile gauze pads in different sizes', plaster: 'White fabric plaster, at least 3 cm wide, 1 box',
@@ -255,26 +263,30 @@ const en = {
 
   l: {
     h1: 'Everything an Airbnb inspection in Greece asks for, in one file',
-    sub: 'The Ministry of Tourism writes by email and asks for your paperwork. Collect it here in advance, see what’s missing and send one PDF.',
+    sub: 'The law gives you at least 10 days from the notice. Collect your paperwork here in advance, see what’s missing and send one PDF.',
     go: 'Start your file', mine: 'Open your file', ex: 'See an example', free: 'You start right away, no account needed.', stays: 'No account. Your documents stay on your device.',
-    cover: 'Contents', coverNote: 'Example with an invented property',
-    planH: 'When the email arrives, you have at least 10 days',
+    cover: 'Contents', coverNote: 'Example with an invented property.', coverOpen: 'Open it and try it out', coverTodo: 'Need attention', coverDone: 'Checked',
+    planH: 'You have at least 10 days from the notice',
     plan: [['Enter when it arrived', 'The page counts down and puts what’s missing first.'], ['Fill the gaps', 'Take photos with your phone or upload PDFs. The page checks that it’s the right document and says what it must.'], ['Send the file', 'One PDF with every document inside, and a ready reply in Greek.']],
-    rulesH: 'What they check', rulesP: 'Twelve things for each property. In force since 1 October 2025.', list: 'Print the list', guide: 'Read the guide',
+    rulesH: 'What they check', rulesP: 'Twelve things for each property, since 1 October 2025. Under each one we say who asks for it.',
+    by: { law: 'Law', circular: 'Circular', own: 'Our advice', para: x => `article 3, par. 1${x}` }, byLine: (x, named) => (named ? `Law, par. 1${x}. Details: circular.` : `Circular, on the law’s par. 1${x}.`),
+    byH: 'Who says what', byP: [['Law', 'What article 3 of Law 5170/2025 says. This is the obligation.'], ['Circular', 'How the Ministry of Tourism explains the law: numbers, sizes, documents.'], ['Our advice', 'Practical help or our own reading. It binds nobody.']], list: 'Print the list', guide: 'Read the guide',
     finesH: 'What a violation costs', fines: [['€5,000', 'The first time, even if only one thing is missing'], ['€10,000', 'If a violation is found again within a year'], ['€20,000', 'For each further repeat of the same violation']],
-    newsH: 'What is changing', news: 'On 10 December 2026 it was reported that the Ministry is preparing a decision that would allow fines without a visit, when the documents show the violation. It hasn’t been published yet.', newsLink: 'Read the report (in Greek)',
+    nowH: 'What applies now and what is being prepared', now: 'Applies today', nowP: ['Before an on-site inspection the manager is told at least 10 days ahead, by any suitable means. The law doesn’t say that it will be an email.', 'In the first inspections the notice came by email from the regional tourism offices, according to bnbnews.gr.'], nowLink: 'Read article 3 (in Greek)',
+    newsH: 'A proposal, not in force', news: 'On 10 December 2026 bnbnews.gr reported that a ministerial decision is being prepared that would allow fines without a visit, when the documents show the violation. It hasn’t been published, and until then today’s procedure applies.', newsLink: 'Read the report (in Greek)',
     faqH: 'Questions',
     faq: [
       ['Is this an official site?', 'No. It’s an independent tool and isn’t connected to the Ministry of Tourism, the tax authority (AADE) or Airbnb. The information isn’t legal advice.'],
       ['Where are my documents kept?', 'Without an account, only on your device. With an account, encrypted in a database in the European Union. You can delete them whenever you like.'],
       ['What if something is missing?', 'The file shows it first. Nothing gets a ✓ without a file that proves it, and the PDF lists only what you have.'],
       ['I have several properties. Does that work?', 'Yes. You paste your list from Excel, each property gets its own tab, and you see which one needs attention.'],
-      ['Do inspectors come without warning?', 'The law requires at least 10 days’ notice. The inspector must carry an official ID and a written inspection order.'],
+      ['Do inspectors come without warning?', 'No. The law requires at least 10 days’ notice, by any suitable means. The inspector must carry an official ID and a written inspection order.'],
       ['Who pays the fine?', 'The property’s manager. There is also a fine for refusing to let inspectors in.'],
     ],
     onDevice: 'Only on your device. They aren’t uploaded anywhere, not even to us. Keep a backup, because the browser may erase them. It also opens them on another device.',
+    safeH: 'Your documents stay with you. Keep a backup too.', safe: [['They stay on your device', 'They aren’t uploaded anywhere and nobody else sees them, not even us.'], ['They can be erased', 'If you clear the browser’s data or change device, they’re gone. On an iPhone and in Safari they may be erased if you don’t open the page for 7 days.'], ['One file brings them back', 'A backup holds every property and its documents. You save it with the button above your list and open it on any device.']], safeGo: 'I already have a backup',
     srcH: 'Where the rules come from',
-    src: [['Law 5170/2025, article 3', LINKS.law, 'Standards, notice and fines (in Greek)'], ['Circular 19567/2025', LINKS.circular, 'Ministry of Tourism, 25 September 2025 (in Greek)'], ['bnbnews.gr, 10 December 2026', LINKS.news, 'The first inspections and the coming decision (in Greek)']],
+    src: [['Law 5170/2025, article 3', LINKS.law, 'Standards, notice and fines (in Greek)'], ['Circular 19567/2025', LINKS.circular, 'Ministry of Tourism, 25 September 2025 (in Greek)'], ['bnbnews.gr, 10 December 2026', LINKS.news, 'The first inspections and the decision being prepared (in Greek)'], ['AADE O.3001/2025', LINKS.aade, 'The tax authority’s notice of article 3 (in Greek)']],
     checked: d => `Rules last checked: ${d}.`,
   },
 
@@ -293,12 +305,12 @@ const en = {
     room: 'Bedroom floor area in m²', roomOut: (a, b) => `It needs windows of at least ${a} m² that open at least ${b} m².`,
     of: n => `of ${n} checked`, all12: 'This file is complete.', allMine: 'Nothing is missing.', mineN: n => `You vouch for ${n}.`, left: n => (n === 1 ? '1 item left.' : `${n} items left.`), soonN: n => (n === 1 ? '1 document expires within 30 days.' : `${n} documents expire within 30 days.`),
     nextOut: (t, d) => `Next to expire: ${t}, ${d}.`, stamp: 'COMPLETE',
-    noticeH: 'Received an inspection email?', noticeP: 'Enter when it arrived and the countdown starts.', noticeGo: 'Yes, it arrived', on: 'Date of the notice', due: 'Deadline, if it gives one', ref: 'Reference number', office: 'Office that sent it', more: 'Details of the notice',
-    leftDays: n => (n === 0 ? 'Today' : n === 1 ? '1 day' : `${n} days`), leftTo: (n, d) => (n === 0 ? `Last day, ${d}` : `left, until ${d}`), over: d => `The deadline passed on ${d}`, overH: 'Overdue', min: 'Counted from the 10-day minimum. If the email gives another date, that one applies.',
+    noticeH: 'Received an inspection notice?', noticeP: 'Enter when it arrived and the countdown starts.', noticeGo: 'Yes, it arrived', on: 'Date of the notice', due: 'Deadline, if it gives one', ref: 'Reference number', office: 'Office that sent it', more: 'Details of the notice',
+    leftDays: n => (n === 0 ? 'Today' : n === 1 ? '1 day' : `${n} days`), leftTo: (n, d) => (n === 0 ? `Last day, ${d}` : `left, until ${d}`), over: d => `The deadline passed on ${d}`, overH: 'Overdue', min: 'Counted from the 10-day minimum. If the notice gives another date, that one applies.',
     next: t => `Next: ${t}`, first: 'Do these first', sentOn: d => `Sent on ${d}`, noticeNew: 'New notice', noticeOff: 'Delete the notice',
     send: 'Check and send the file', remindH: 'Reminders', remindCal: 'Add the expiry dates to your calendar, with a reminder 30 and 7 days before.', remindMail: 'We email you 30 and 7 days before something expires, and on the day.', cal: 'Add to calendar', noDates: 'Enter an expiry date to get a reminder.',
     keepH: 'Don’t lose it', keepP: 'This file is only on this device, and the browser may erase it. With an account it stays saved and opens anywhere.', keep: 'Save to an account',
-    copyH: 'Keep a backup', copyP: 'This file is only on this device, and the browser may erase it. With a backup you can open it again, on another device too.', copyApple: 'This browser may erase the file if you don’t open it for 7 days. With a backup you can open it again, also on another device.', copyIcon: 'The file stays only on this device. With a backup you can open it again if you change or lose the device.', copyLast: d => `Last backup: ${d}.`, copyOld: 'You have made changes since.',
+    copyNone: 'You have no backup.', copyNoneP: 'If the browser erases its data, this file is lost.', copyFine: 'It’s up to date.', copyH: 'Keep a backup', copyP: 'This file is only on this device, and the browser may erase it. With a backup you can open it again, on another device too.', copyApple: 'This browser may erase the file if you don’t open it for 7 days. With a backup you can open it again, also on another device.', copyIcon: 'The file stays only on this device. With a backup you can open it again if you change or lose the device.', copyLast: d => `Last backup: ${d}.`, copyOld: 'You have made changes since.',
     homeH: 'How to stop an iPhone erasing it', home: ['Save a backup.', 'Tap “Share” and then “Add to Home Screen”.', 'Open the page from its new icon and open the backup there.'], install: 'Install as an app', installP: 'It opens from its own icon, and without a connection.', backup: 'Save a backup', open: 'Open a backup', allCopy: 'Backup', allCopyP: 'One file with every property and its documents.',
     restoreP: (n, d) => `Found ${many(n, 'property', 'properties')}${d ? ` in a backup of ${d}` : ''}.`, restoreNew: 'Will be added', restoreOld: 'Will replace the one you have here', restoreGo: 'Open', opening: (a, b) => `Property ${a} of ${b}…`, restored: n => (n === 1 ? 'The property is open.' : `${n} properties are open.`), filesN: n => many(n, 'file', 'files'),
     manyH: 'Do you have many properties?', manyP: 'Copy the rows from Excel and paste them here. Columns: name, AMA number, address, m², bedrooms.', manyGo: n => `Add ${many(n, 'property', 'properties')}`, manyNone: 'I found no properties in this text.', manyHere: 'already here', haveH: 'Do you have a backup?', haveP: 'Open it to carry on from another device.', find: 'Find a property', findNone: 'No property matches.',
@@ -342,7 +354,7 @@ const en = {
     share: 'Send the PDF', shareP: 'By email or message, from your phone.',
     copy: 'To open this file again later or on another device, keep a backup too.',
     zip: 'Originals as a ZIP', zipP: 'The files as you uploaded them. Send these too if they carry a digital signature, because it can’t be checked inside the single PDF.',
-    mailH: 'Your reply to the email', mailP: 'It’s in Greek, for the inspectors. Change what you like and paste it into your reply.', mailTo: 'Open in email', mailEn: 'What it says in English',
+    mailH: 'Your reply to the notice', mailP: 'It’s in Greek, for the inspectors. Change what you like and send it the way the notice asks.', mailTo: 'Open in email', mailEn: 'What it says in English',
     sent: 'I sent it today', sentOk: d => `Marked as sent on ${d}.`,
     lacks: l => `Missing from the cover: ${l}.`, zipped: (n, s) => `Ready: ${many(n, 'file', 'files')}, ${s}.`,
   },
@@ -380,7 +392,7 @@ const en = {
 
   g: {
     title: 'Airbnb inspection in Greece: the 12 requirements in detail', text: 'What a short-term rental in Greece must have: insurance, an electrician’s declaration, fire extinguishers, smoke detectors, a first-aid kit and the rest, one by one. With the fines and the sources.',
-    h1: 'What your property needs for the inspection', intro: 'Since 1 October 2025, Law 5170/2025 and the Ministry of Tourism’s circular ask for twelve things from every short-term rental property. Here they are one by one, with what helps you get them.',
+    h1: 'What your property needs for the inspection', intro: 'Since 1 October 2025, Law 5170/2025 and the Ministry of Tourism’s circular ask for twelve things from every short-term rental property. For each one we separate what the law says, what the circular adds and what is our own advice.',
     contents: 'In this guide', how: 'How an inspection works', kit: 'The box holds:', numbers: 'The list shows:', local: 'And the numbers of your local hospital and taxis.', note: 'This information isn’t legal advice.', cta: 'Make a file for each property. It shows what you’re missing and makes one PDF for your reply.',
   },
   foot: { guide: 'Guide', privacy: 'Privacy', terms: 'Terms of use', contact: 'Contact', free: 'An independent tool, not connected to the Ministry of Tourism, AADE or Airbnb.' },
@@ -392,10 +404,10 @@ const en = {
   },
 
   mail: {
-    hi: 'Hello,', bye: 'Inspection File', verifyS: 'Confirm your email', verify: 'Open the link so that we can remind you before a document expires.', verifyGo: 'Confirm email', resetS: 'Link for a new password', reset: 'Someone asked for a new password for your account. The link works for one hour. If it wasn’t you, ignore this email.', resetGo: 'Choose a new password',
+    hi: 'Hello,', bye: NAME.en, verifyS: 'Confirm your email', verify: 'Open the link so that we can remind you before a document expires.', verifyGo: 'Confirm email', resetS: 'Link for a new password', reset: 'Someone asked for a new password for your account. The link works for one hour. If it wasn’t you, ignore this email.', resetGo: 'Choose a new password',
     dueS: n => (n === 1 ? 'One document needs renewing' : `${n} documents need renewing`), noticeS: n => (n < 0 ? 'The inspection deadline has passed' : n === 0 ? 'The inspection deadline is today' : `Inspection: ${n === 1 ? '1 day' : `${n} days`} left`), due: 'This is running out:', noticeP: (p, d) => `${p}: the deadline for the file is ${d}, and you haven’t marked it as sent.`, go: 'Open the file', off: 'Turn these emails off on your account page.',
   },
-  ics: { ends: (t, p) => `Expires: ${t}, ${p}`, due: p => `Inspection deadline, ${p}`, name: 'Inspection File' },
+  ics: { ends: (t, p) => `Expires: ${t}, ${p}`, due: p => `Inspection deadline, ${p}`, name: NAME.en },
 
   privacy: (c, who, accounts) => [
     ['Privacy', [`In force from 27 December 2026.${who ? ` Data controller: ${who}.` : ''}${c ? ` Contact: ${c}.` : ''}`]],

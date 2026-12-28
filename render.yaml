@@ -3,7 +3,7 @@
 services:
   - type: web
     runtime: static
-    name: fakelos-elegchou
+    name: fakelos-elegchou        # not the name on the pages; another name here would make a second site
     buildCommand: npm ci --omit=optional && npm run static
     staticPublishPath: ./dist
     envVars:

@@ -1,6 +1,6 @@
 // Builds the one PDF in the browser: cover with contents, phone sheet, then every document and photo.
-import { DOCS, GROUPS, ITEMS, KIT, RULES_CHECKED, inPlace, notice, review, today } from './rules.js';
-import { TEXT, sayProof, showDate } from './text.js';
+import { DOCS, GROUPS, ITEMS, KIT, RULES_CHECKED, SOURCE, inPlace, notice, review, today } from './rules.js';
+import { NAME, TEXT, sayProof, showDate } from './text.js';
 import { Problem, drawPage, openPdf, toJpeg } from './files.js';
 
 const W = 595.28, H = 841.89, M = 48, FOOT = 26;
@@ -10,7 +10,7 @@ async function start(lang, title) {
   const [lib, kit, plain, bold] = await Promise.all([import('../vendor/pdf-lib.js'), import('../vendor/fontkit.js'), font('pdf-regular'), font('pdf-bold')]).catch(() => { throw new Problem('net'); });
   const doc = await lib.PDFDocument.create();
   doc.registerFontkit(kit.default);
-  doc.setTitle(title); doc.setLanguage(lang); doc.setCreator('Φάκελος Ελέγχου'); doc.setProducer('Φάκελος Ελέγχου');
+  doc.setTitle(title); doc.setLanguage(lang); doc.setCreator(NAME.el); doc.setProducer(NAME.el);
   const c = (r, g, b) => lib.rgb(r / 255, g / 255, b / 255);
   return { lib, doc, f: await doc.embedFont(plain, { subset: false }), b: await doc.embedFont(bold, { subset: false }), ink: c(20, 32, 58), soft: c(84, 96, 122), line: c(205, 212, 226), sea: c(29, 79, 168), pale: c(238, 243, 253), white: c(255, 255, 255), flower: c(195, 18, 107) };
 }
@@ -232,9 +232,10 @@ export async function makeList(lang = 'el') {
     room(70); y -= 20; pg().drawText(T.groups[g.key], { x: M, y, size: 13, font: k.b, color: k.sea }); y -= 8;
     for (const key of g.items) {
       const it = T.items[key], rule = wrap(k.f, it.rule, 10, W - 2 * M - 26);
-      room(30 + rule.length * 13); pg().drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.6, color: k.line }); y -= 16;
+      room(42 + rule.length * 13); pg().drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.6, color: k.line }); y -= 16;
       box(M, y + 9, 13); pg().drawText(it.t, { x: M + 24, y, size: 11.5, font: k.b, color: k.ink });
       for (const l of rule) { y -= 13; pg().drawText(l, { x: M + 24, y, size: 10, font: k.f, color: k.ink }); }
+      y -= 12; pg().drawText(T.l.byLine(...SOURCE[key]), { x: M + 24, y, size: 8.5, font: k.f, color: k.soft });
       if (key === 'aid') {
         y -= 5; const wide = (W - 2 * M - 24) / 2, rows = Math.ceil(KIT.length / 2), sides = [KIT.slice(0, rows), KIT.slice(rows)], from = y; let low = y;
         sides.forEach((side, i) => { y = from; for (const part of side) { const lines = wrap(k.f, T.kit[part], 9, wide - 22); y -= 12; box(M + 24 + i * wide, y + 7, 9); lines.forEach((l, j) => { if (j) y -= 11; pg().drawText(l, { x: M + 38 + i * wide, y, size: 9, font: k.f, color: k.ink }); }); } low = Math.min(low, y); });

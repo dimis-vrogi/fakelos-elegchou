@@ -1,4 +1,5 @@
 // Writes preview/: the same pages without a server. Everything stays in the browser, and there are no accounts.
+import { NAME } from '../public/js/text.js';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url), out = new URL('preview/', root);
@@ -12,8 +13,8 @@ await writeFile(new URL('index.html', out), `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Φάκελος Ελέγχου</title>
-<meta name="claude:search" content="Private preview of a website for short-term rental hosts in Greece, in Greek and English. A host makes a folder for each property, adds documents, photos and expiry dates, has each file read on the device to see whether it is the right document and says what it must, sees which of 12 inspection requirements are missing, counts down after an inspection email, and saves one PDF with every document inside plus a ready reply. It also prints a blank checklist, adds many properties from a list copied from Excel, keeps a history of notices and fines, and saves a backup file that opens on another device. Blue page with a yellow paper folder and tabs. Also called an Airbnb inspection file or compliance checklist.">
+<title>${NAME.el}</title>
+<meta name="claude:search" content="Private preview of a website for short-term rental hosts in Greece, in Greek and English. A host makes a folder for each property, adds documents, photos and expiry dates, has each file read on the device to see whether it is the right document and says what it must, sees which of 12 inspection requirements are missing, counts down after an inspection email, and saves one PDF with every document inside plus a ready reply. It also prints a blank checklist, adds many properties from a list copied from Excel, keeps a history of notices and fines, and saves a backup file that opens on another device. Blue page with a yellow paper folder and tabs. The site is called Ντοσιέ (Dosie), earlier Φάκελος Ελέγχου. Also called an Airbnb inspection file or compliance checklist.">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>

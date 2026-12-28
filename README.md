@@ -1,6 +1,6 @@
-# Φάκελος Ελέγχου (Inspection File)
+# Ντοσιέ (Dosie)
 
-A website that gets short-term rental hosts in Greece ready for an inspection. Each property has a folder with the 12 things the Ministry of Tourism asks for. The host adds documents, photos and expiry dates, sees what is missing, and saves one PDF with everything inside plus a ready reply to the inspection email. In Greek and English.
+A website that gets short-term rental hosts in Greece ready for an inspection. Each property has a folder with the 12 things the Ministry of Tourism asks for. The host adds documents, photos and expiry dates, sees what is missing, and saves one PDF with everything inside plus a ready reply to the notice. In Greek and English.
 
 It is a project of its own. It shares no code, database or settings with any other site.
 
@@ -55,6 +55,10 @@ The tables are created on the first start, in a schema of their own.
 | `public/js/backup.js` | The backup file |
 | `scripts/static.js`, `scripts/sw.js` | The edition without accounts, and its use without a connection |
 | `src/` | The server of the edition with accounts |
+
+**To change the name:** edit `NAME` in `text.js` and `public/site.webmanifest`, then make `public/share-el.png` and `share-en.png` again. The name of the service in `render.yaml` stays as it is, because a new name there makes a second site.
+
+**Who says what:** each requirement in `text.js` keeps apart what the law says (`law`), what the circular adds (`rule`, `more`) and our own advice (`tips`). `SOURCE` in `rules.js` names the paragraph of the law.
 
 **When a rule changes:** edit `rules.js` and `text.js`, and move `RULES_CHECKED` in `rules.js` to the day you checked. The site shows that date.
 

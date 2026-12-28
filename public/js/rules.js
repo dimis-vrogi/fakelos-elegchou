@@ -3,13 +3,19 @@
 //
 // Law 5170/2025, article 3, and Ministry of Tourism circular 19567/25.9.2025.
 // When a rule changes, change it here, in text.js, and move this date.
-export const RULES_CHECKED = '2026-12-27';
+export const RULES_CHECKED = '2026-12-28';
 
 export const GROUPS = [
   { key: 'docs', items: ['ins', 'yde', 'pest', 'permit'] },
   { key: 'gear', items: ['ext', 'smoke', 'exit', 'aid', 'phones'] },
   { key: 'space', items: ['light', 'height', 'ac'] },
 ];
+/** The paragraph of article 3 behind each requirement, and whether the law names the thing itself. If not, only the circular does. */
+export const SOURCE = {
+  ins: ['β', true], yde: ['γ', true], pest: ['δ', true], permit: ['α', false],
+  ext: ['γ', true], smoke: ['γ', true], exit: ['γ', true], aid: ['δ', true], phones: ['δ', true],
+  light: ['α', true], height: ['α', false], ac: ['α', true],
+};
 export const ITEMS = GROUPS.flatMap(g => g.items);
 export const DOCS = GROUPS[0].items;
 export const DATED = ['ins', 'yde', 'pest'];
