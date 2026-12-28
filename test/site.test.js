@@ -87,6 +87,14 @@ test('a turned photo takes the place of the old one', { skip }, async () => {
   assert.equal((await p.go('PUT', `/api/files/${f.id}`, PDF)).status, 404, 'a photo stays a photo'); assert.equal((await p.go('PUT', `/api/files/${f.id}`, jpg(400000))).status, 404, 'and about as big'); assert.equal((await p.go('PUT', `/api/files/${f.id}`, Buffer.from('words'))).status, 415);
 });
 
+test('the check of a file is kept with it', { skip }, async () => {
+  const p = await signUp('check@example.com'), { data: { id } } = await p.go('POST', '/api/properties', { name: 'x' }), { data: f } = await upload(p, id, 'permit', 'a.pdf', PDF), check = { v: 1, for: '|', read: 'text', has: ['permit', 'home'], no: [], dates: [], over: '', other: '', id: 'ab12', mine: true };
+  assert.equal(f.check, null); assert.equal((await p.go('PATCH', `/api/files/${f.id}`, { check })).status, 200);
+  assert.deepEqual((await p.go('GET', '/api/me')).data.properties[0].files[0].check, check);
+  assert.equal((await p.go('PATCH', `/api/files/${f.id}`, { check: { ...check, has: ['anything'] } })).status, 400);
+  assert.equal((await (await signUp('check2@example.com')).go('PATCH', `/api/files/${f.id}`, { check })).status, 404);
+});
+
 test('nobody reaches what belongs to someone else', { skip }, async () => {
   const a = await signUp('mine@example.com'), b = await signUp('other@example.com'), { data: { id } } = await a.go('POST', '/api/properties', { name: 'secret' }), { data: f } = await upload(a, id);
   for (const [m, path, body] of [['PATCH', `/api/properties/${id}`, { name: 'taken' }], ['DELETE', `/api/properties/${id}`], ['POST', `/api/properties/${id}/restore`], ['GET', `/api/files/${f.id}`], ['PUT', `/api/files/${f.id}`, PDF], ['DELETE', `/api/files/${f.id}`], ['POST', `/api/files/${f.id}/restore`]]) assert.equal((await b.go(m, path, body)).status, 404, `${m} ${path}`);

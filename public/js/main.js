@@ -6,7 +6,7 @@ import { Foot, Legal, Lost, Top } from './pages/frame.js';
 import { Guide } from './pages/guide.js';
 import { Landing } from './pages/landing.js';
 import { Send } from './pages/send.js';
-import { call, count, find, leaveExample, openExample, set, start, state, subscribe, toast } from './store.js';
+import { call, count, find, leaveExample, openExample, set, start, state, subscribe, sweep, toast } from './store.js';
 import { html, render, useEffect, useLayoutEffect, useState } from './ui.js';
 
 const boot = JSON.parse(document.getElementById('boot').textContent);
@@ -34,6 +34,7 @@ const go = (path, instead) => {
 function Work({ path }) {
   const [, , id, what] = path.split('/');
   // A property that was deleted, or an old link: back to the list.
+  useEffect(() => { sweep(id); });
   useEffect(() => { if (state.ready && here().path === path && id && id !== 'new' && !find(id)) go('/app', true); });
   if (!state.ready) return html`<p class="wait">${env.t.loading}</p>`;
   const p = id === 'new' ? null : find(id) || (state.properties.length === 1 ? state.properties[0] : null);

@@ -2,7 +2,7 @@
 import { env, link } from '../env.js';
 import { reply } from '../letter.js';
 import { makeFile } from '../makepdf.js';
-import { GROUPS, ITEMS, notice, review, today } from '../rules.js';
+import { ITEMS, inPlace, notice, review, today } from '../rules.js';
 import { saveFile } from '../save.js';
 import { backup, count, patch, readFile, state, toast } from '../store.js';
 import { TEXT, latin, sayProof, showDate, showSize } from '../text.js';
@@ -25,7 +25,7 @@ function Paper({ p, items, lang, onView }) {
 }
 
 export function Send({ p }) {
-  const t = env.t.s, d = p.data, r = review(d, p.files), items = r.items.filter(i => i.state !== 'bad'), n = notice(d);
+  const t = env.t.s, d = p.data, r = review(d, p.files), items = r.items.filter(inPlace), n = notice(d);
   const [lang, setLang] = useState('el'), [say, setSay] = useState([]), [busy, setBusy] = useState(false), [view, setView] = useState(null), [ready, setReady] = useState(null), [copy, setCopy] = useState(false), body = useRef();
   const mail = useMemo(() => reply(d, p.files, 'el'), [d, p.files]), [text, setText] = useState(mail.body), was = useRef(mail.body);
   // A reply the person has not touched follows the changes in the folder.
@@ -58,7 +58,7 @@ export function Send({ p }) {
 
   return html`<div class="folder send"><header class="paper head"><a class="plain" href=${link('/app/' + p.id)}><${Icon} n="back" />${t.back}</a><h1>${t.h}</h1></header><div class="paper list"><${Paper} p=${p} items=${items} lang=${lang} onView=${setView} /></div>
     <aside class="side">
-      <section class="paper"><p class=${r.bad.length ? 'gaps' : ''}>${r.bad.length ? t.gaps(r.bad.length) : t.none}</p>
+      <section class="paper"><p class=${r.bad.length ? 'gaps' : ''}>${r.bad.length ? t.gaps(r.bad.length) : t.none}</p>${r.mine.length > 0 && html`<p>${t.mine(r.mine.map(i => env.t.items[i.key].t).join(', '))}</p>`}
         ${r.bad.length > 0 && html`<ul class="todo">${r.bad.map(i => html`<li><a href=${link('/app/' + p.id)} data-open=${i.key}>${env.t.items[i.key].t}</a></li>`)}</ul>`}
         ${lacks.length > 0 && html`<p class="soft">${t.lacks(lacks.join(', '))} <a href=${link('/app/' + p.id)} data-open="details">${env.t.b.edit}</a></p>`}
         <button type="button" class="go big" disabled=${busy || !items.length} onClick=${pdf}><${Icon} n="save" />${t.pdf}</button>

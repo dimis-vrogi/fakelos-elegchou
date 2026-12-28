@@ -1,7 +1,9 @@
 // What the pages show, and where it is kept: on this device, in an account, or nowhere (the example).
 import { unpack } from './backup.js';
-import { DATED, ITEMS, MAX_FILES, clean, today } from './rules.js';
-import { Problem, prepare } from './files.js';
+import { findExpiry } from './dates.js';
+import { examine } from './check.js';
+import { ABOUT, DATED, GROUPS, ITEMS, MAX_FILES, clean, fresh, today } from './rules.js';
+import { Problem, prepare, readWords } from './files.js';
 
 /* ---------- on this device ---------- */
 
@@ -49,14 +51,15 @@ export class Device {
   patch(id, changes) { return this.change(id, p => ({ ...p, data: { ...p.data, ...changes } })); }
   remove(id) { return this.change(id, p => ({ ...p, gone: true })); }
   restore(id) { return this.change(id, p => ({ ...p, gone: false })); }
-  async addFile(property, item, { name, mime, bytes, pages, at }) {
-    const f = { id: newId(), property, item, name, mime, size: bytes.length, pages, at: at || today(), made: Date.now() };
+  async addFile(property, item, { name, mime, bytes, pages, at, check = null }) {
+    const f = { id: newId(), property, item, name, mime, size: bytes.length, pages, at: at || today(), made: Date.now(), check };
     await this.shelf.put('bytes', { id: f.id, bytes });
     await this.shelf.put('files', f);
     return f;
   }
   async read(f) { const b = await this.shelf.get('bytes', f.id); if (!b) throw new Problem('broken'); return new Uint8Array(b.bytes); }
-  async rewrite(f, bytes) { const x = { ...(await this.shelf.get('files', f.id)), size: bytes.length }; await this.shelf.put('bytes', { id: f.id, bytes }); await this.shelf.put('files', x); return x; }
+  async rewrite(f, bytes) { const x = { ...(await this.shelf.get('files', f.id)), size: bytes.length, check: null }; await this.shelf.put('bytes', { id: f.id, bytes }); await this.shelf.put('files', x); return x; }
+  async setCheck(f, check) { const x = await this.shelf.get('files', f.id); if (x) await this.shelf.put('files', { ...x, check }); }
   async flag(f, gone) { const x = await this.shelf.get('files', f.id); if (x) await this.shelf.put('files', { ...x, gone }); }
   removeFile(f) { return this.flag(f, true); }
   restoreFile(f) { return this.flag(f, false); }
@@ -85,11 +88,13 @@ class Account {
   patch(id, changes, more) { return call('PATCH', `/api/properties/${id}`, changes, more); }
   remove(id) { return call('DELETE', `/api/properties/${id}`); }
   restore(id) { return call('POST', `/api/properties/${id}/restore`); }
-  async addFile(property, item, { name, bytes, pages }) {
-    const f = await call('POST', `/api/properties/${property}/files?${new URLSearchParams({ item, name, pages })}`, bytes);
+  async addFile(property, item, { name, bytes, pages, check }) {
+    let f = await call('POST', `/api/properties/${property}/files?${new URLSearchParams({ item, name, pages })}`, bytes);
     this.bytes.set(f.id, bytes);
+    if (check) { await this.setCheck(f, check); f = { ...f, check }; }
     return f;
   }
+  setCheck(f, check) { return call('PATCH', `/api/files/${f.id}`, { check }); }
   async read(f) { if (!this.bytes.has(f.id)) this.bytes.set(f.id, await call('GET', `/api/files/${f.id}`)); return this.bytes.get(f.id); }
   async rewrite(f, bytes) { const x = await call('PUT', `/api/files/${f.id}`, bytes); this.bytes.set(f.id, bytes); return x; }
   removeFile(f) { return call('DELETE', `/api/files/${f.id}`); }
@@ -206,6 +211,7 @@ export async function addFiles(id, item, list) {
       const ready = await prepare(file, item);
       step(key, { step: 'uploading' });
       const f = await place.addFile(id, item, ready);
+      texts.set(f.id, ready.text);
       swap(id, p => ({ ...p, files: [...p.files, f] }));
       if (ready.guess && !find(id)?.data[item + '.until']) set({ guess: { ...state.guess, [id + item]: ready.guess } });
       set({ busy: state.busy.filter(b => b.key !== key) });
@@ -228,14 +234,67 @@ export const readFile = f => place.read(f);
 /** Puts new content in the place of a file, for a photo that was turned. */
 export async function rewriteFile(id, f, bytes) {
   const x = await place.rewrite(f, bytes);
-  swap(id, p => ({ ...p, files: p.files.map(o => (o.id === f.id ? { ...o, size: x.size } : o)) }));
+  swap(id, p => ({ ...p, files: p.files.map(o => (o.id === f.id ? { ...o, size: x.size, check: null } : o)) }));
+  texts.delete(f.id);
 }
+
+/** Moves a file to the requirement that it is really about. */
+export async function moveFile(id, f, item) {
+  try {
+    const g = await place.addFile(id, item, { name: f.name, mime: f.mime, bytes: await place.read(f), pages: f.pages });
+    if (texts.has(f.id)) texts.set(g.id, texts.get(f.id));
+    await place.removeFile(f);
+    swap(id, p => ({ ...p, files: [...p.files.filter(x => x.id !== f.id), g] }));
+    const until = texts.get(g.id) && DATED.includes(item) && !find(id).data[item + '.until'] ? findExpiry(texts.get(g.id)) : null;
+    if (until) set({ guess: { ...state.guess, [id + item]: until } });
+  } catch (e) { oops(e); }
+}
+
+/* ---------- checking what is in the files ---------- */
+
+const texts = new Map(); // the words of each file, for as long as the page is open, so that a corrected address is a quick check
+const stuck = new Set(); // could not be checked now, for example without a connection
+let sweeping = false, sweepTimer;
+const keepCheck = async (id, f, check) => { await place.setCheck(f, check); swap(id, p => ({ ...p, files: p.files.map(x => (x.id === f.id ? { ...x, check } : x)) })); };
+
+async function checkOne(id, f) {
+  const p = find(id).data, photo = f.mime !== 'application/pdf', bytes = await place.read(f), known = texts.get(f.id) || '';
+  const about = t => { const c = examine(t, { item: f.item, p }); return c.other !== '' || c.has.some(k => ABOUT[f.item].includes(k)); };
+  const got = known && photo ? { text: known, read: f.check?.read || 'photo' } : await readWords(bytes, f.mime, { known, scattered: GROUPS[1].items.includes(f.item) || f.item === 'ac', good: about });
+  texts.set(f.id, got.text || ' ');
+  const sum = crypto.subtle ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('') : '';
+  if (!find(id)?.files.some(x => x.id === f.id)) return;
+  const check = examine(got.text, { item: f.item, p: find(id).data, photo, read: got.read, id: sum });
+  if (got.read === 'photo' && DATED.includes(f.item) && !find(id).data[f.item + '.until'] && check.dates[0]) set({ guess: { ...state.guess, [id + f.item]: findExpiry(got.text) || check.dates[0] } });
+  // The date in a paper about something else is not the date we need.
+  if (!check.has.some(k => ABOUT[f.item].includes(k))) dropGuess(id + f.item);
+  await keepCheck(id, f, check);
+}
+/** Checks every file that has no check yet, or whose check was for another address. One at a time, the open property first. */
+export function sweep(first) {
+  clearTimeout(sweepTimer);
+  sweepTimer = setTimeout(async () => {
+    if (sweeping || !state.ready) return;
+    const all = [...state.properties].sort((a, b) => (b.id === first) - (a.id === first));
+    const p = all.find(q => q.files.some(f => !fresh(q.data, f) && !stuck.has(f.id))), f = p?.files.find(x => !fresh(p.data, x) && !stuck.has(x.id));
+    if (!f) return;
+    sweeping = true;
+    try { await checkOne(p.id, f); } catch (e) { stuck.add(f.id); if (!(e instanceof Problem)) console.error(e); }
+    sweeping = false;
+    set({}); // the page draws again and asks for the next one
+  }, 250);
+}
+export const isStuck = f => stuck.has(f.id);
+export const checkAgain = files => { for (const f of files) stuck.delete(f.id); set({}); };
+/** The host looked at the files and vouches for them, or takes that back. */
+export async function vouch(id, files, mine) { try { for (const f of files) if (f.check) await keepCheck(id, f, { ...f.check, mine }); } catch (e) { oops(e); } }
 
 /** Uses a document of another property here too, with its expiry date. */
 export async function copyFile(id, item, from, f) {
   try {
     if (find(id).files.length >= MAX_FILES) throw new Problem('many');
     const g = await place.addFile(id, item, { name: f.name, mime: f.mime, bytes: await place.read(f), pages: f.pages }), key = item + '.until';
+    if (texts.has(f.id)) texts.set(g.id, texts.get(f.id));
     swap(id, p => ({ ...p, files: [...p.files, g] }));
     if (DATED.includes(item) && !find(id).data[key] && from.data[key]) patch(id, { [key]: from.data[key] });
   } catch (e) { oops(e); }
@@ -290,7 +349,7 @@ export async function moveToAccount() {
     for (const p of await device.load()) {
       const made = await place.create(clean(p.data) || {}), files = [];
       try {
-        for (const f of p.files) files.push(await place.addFile(made.id, f.item, { name: f.name, bytes: await device.read(f), pages: f.pages }));
+        for (const f of p.files) files.push(await place.addFile(made.id, f.item, { name: f.name, bytes: await device.read(f), pages: f.pages, check: f.check }));
       } catch (e) { await place.remove(made.id).catch(() => {}); throw e; } // all of a property or none of it, so that a second try makes no double
       set({ properties: [...state.properties, { ...made, files }] });
       await device.remove(p.id);

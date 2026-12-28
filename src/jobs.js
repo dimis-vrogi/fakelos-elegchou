@@ -14,7 +14,7 @@ export function remindersFor(p, now = today()) {
     const s = status(p.data, p.files, key, now);
     if (!s.date || s.days < -7) continue;
     const at = s.days < 0 ? 0 : step(BEFORE, s.days);
-    if (at !== undefined) out.push({ kind: 'doc', key: `${p.id}:${key}:${s.date}:${at}`, property: p, item: key, status: s.code === 'nofile' ? { ...s, code: 'soon' } : s });
+    if (at !== undefined) out.push({ kind: 'doc', key: `${p.id}:${key}:${s.date}:${at}`, property: p, item: key, status: { ...s, state: 'soon', code: s.days < 0 ? 'expired' : 'soon' } });
   }
   const n = notice(p.data, now);
   if (n && !n.sent && n.left >= -3) {
@@ -40,7 +40,7 @@ export function letterFor(user, list) {
 
 async function remind(now) {
   const list = await db.rows(`select u.id as user_id, u.email, u.lang, p.id, p.data,
-      coalesce((select json_agg(json_build_object('item', f.item)) from ~files f where f.property_id = p.id and f.deleted_at is null), '[]') as files
+      coalesce((select json_agg(json_build_object('item', f.item, 'check', f.verdict)) from ~files f where f.property_id = p.id and f.deleted_at is null), '[]') as files
     from ~users u join ~properties p on p.user_id = u.id where u.remind and u.verified_at is not null and p.deleted_at is null order by u.id, p.created_at`);
   const users = Map.groupBy(list, r => r.user_id);
   let sent = 0;

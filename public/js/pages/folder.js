@@ -4,11 +4,12 @@ import { calendar, dates } from '../ics.js';
 import { makeSheet } from '../makepdf.js';
 import { pack } from '../backup.js';
 import { parseList } from '../paste.js';
-import { COUNTED, DATED, DOCS, GROUPS, ITEMS, KIT, NO_NOTICE, byUrgency, doubleUntil, needs, nextNotice, notice, review, today } from '../rules.js';
+import { ALSO } from '../check.js';
+import { COUNTED, DATED, DOCS, GROUPS, ITEMS, NO_NOTICE, about, byUrgency, doubleUntil, fresh, needs, nextNotice, notice, proof, review, today } from '../rules.js';
 import { saveFile } from '../save.js';
-import { addFiles, addMany, addProperty, backup, clearDevice, copyFile, count, dropGuess, forget, leaveExample, moveToAccount, openBackup, patch, readFile, removeFile, removeProperty, restoreBackup, retry, set, state, toast } from '../store.js';
+import { addFiles, addMany, addProperty, backup, checkAgain, clearDevice, copyFile, count, dropGuess, forget, isStuck, leaveExample, moveFile, moveToAccount, openBackup, patch, readFile, removeFile, removeProperty, restoreBackup, retry, set, state, toast, vouch } from '../store.js';
 import { latin, sayStatus, showDate, showSize } from '../text.js';
-import { Check, Dialog, Field, Icon, Mark, Stepper, html, useEffect, useMemo, useRef, useState } from '../ui.js';
+import { Check, Dialog, Field, Icon, Mark, html, useEffect, useMemo, useRef, useState } from '../ui.js';
 import { Viewer } from './viewer.js';
 
 const nameOf = p => p.data.name || env.t.f.unnamed;
@@ -89,7 +90,8 @@ function Details({ p, open, onToggle }) {
 
 function Files({ p, item, onView }) {
   const t = env.t.f, files = p.files.filter(f => f.item === item), busy = state.busy.filter(b => b.property === p.id && b.item === item), [over, setOver] = useState(false), [pick, setPick] = useState(false), guess = state.guess[p.id + item];
-  const others = state.properties.filter(q => q.id !== p.id).flatMap(q => q.files.filter(f => f.item === item).map(f => [q, f]));
+  // A photo of another property's extinguisher proves nothing here. A policy or a certificate may cover both.
+  const others = !DOCS.includes(item) ? [] : state.properties.filter(q => q.id !== p.id).flatMap(q => q.files.filter(f => f.item === item).map(f => [q, f]));
   const take = list => list?.length && addFiles(p.id, item, list);
   return html`<div class=${'files' + (over ? ' over' : '')} onDragOver=${e => { e.preventDefault(); setOver(true); }} onDragLeave=${() => setOver(false)} onDrop=${e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
     ${files.map(f => html`<div class="file" key=${f.id}><button type="button" class="open" onClick=${() => onView(f)}><${Icon} n=${f.mime === 'application/pdf' ? 'file' : 'photo'} /><span><b>${f.name}</b><small>${[f.mime === 'application/pdf' && t.pages(f.pages), showSize(f.size, env.lang)].filter(Boolean).join(', ')}</small></span></button>
@@ -101,10 +103,23 @@ function Files({ p, item, onView }) {
   </div>`;
 }
 
-function Kit({ p }) {
-  const t = env.t, have = p.data.kit || [], put = kit => patch(p.id, { kit: KIT.filter(k => kit.includes(k)) });
-  return html`<div class="kit">${KIT.map(k => html`<${Check} key=${k} id=${'k-' + k} label=${t.kit[k]} on=${have.includes(k)} onChange=${on => put(on ? [...have, k] : have.filter(x => x !== k))} />`)}</div>
-    <div class="acts">${have.length < KIT.length && html`<button type="button" class="ghost" onClick=${() => put(KIT)}>${t.f.kitAll}</button>`}<${Print} which="label" p=${p}>${t.f.kitLabel}<//></div>`;
+/** What the program read in the files, what it did not find, and what only the host can see. */
+function Findings({ p, item, s }) {
+  const t = env.t, c = t.c, files = p.files.filter(f => f.item === item), todo = files.filter(f => !fresh(p.data, f)), stuck = todo.filter(isStuck);
+  if (!files.length) return null;
+  if (stuck.length) return html`<div class="found" role="status"><p>${c.stuck}</p><button type="button" class="ghost" onClick=${() => checkAgain(stuck)}>${t.b.retry}</button></div>`;
+  if (todo.length) return html`<div class="found busy" role="status"><p>${c.busy}</p><small>${c.busyP}</small></div>`;
+  const each = COUNTED.includes(item) ? files.map(f => [f]) : [files], sets = each.map(list => ({ list, ...proof(p.data, list, item) }));
+  const open = files.filter(f => !f.check.mine && (!COUNTED.includes(item) || proof(p.data, [f], item).gaps.length)), lacks = sets.some(x => x.gaps.length) || files.some(f => !about(f)), mine = lacks && files.some(f => f.check.mine);
+  const hint = k => (k === 'place' && !p.data.address && !p.data.ama ? c.noPlace : (k === 'hospital' || k === 'taxi') && !p.data[k] ? c.noNumber : k === 'until' && !p.data[item + '.until'] ? c.noDate : '');
+  return html`<div class="found"><h4>${c.h}</h4>
+    ${files.filter(f => !about(f)).map(f => html`<div class="stray"><p><b>${f.name}</b>: ${f.check.read === 'none' ? c.none : f.check.other ? c.other(t.items[f.check.other].t) : DOCS.includes(item) ? c.stray(t.items[item].t) : c.dumb}</p>${f.check.other && html`<button type="button" class="ghost" onClick=${() => moveFile(p.id, f, f.check.other)}>${c.move(t.items[f.check.other].t)}</button>`}</div>`)}
+    ${sets.filter(x => x.list.some(about)).map(x => html`${COUNTED.includes(item) && files.length > 1 && html`<p class="of">${x.list[0].name}</p>`}<ul>${x.must.map(k => html`<li class=${x.has.has(k) ? 'yes' : 'no'}><${Icon} n=${x.has.has(k) ? 'tick' : 'close'} /><span>${c.k[k]}<span class="unseen">: ${x.has.has(k) ? c.yes : c.no}</span>${x.against.includes(k) && html` <small>${c.against}</small>`}${!x.has.has(k) && hint(k) && html` <small>${hint(k)}</small>`}</span></li>`)}</ul>`)}
+    ${(ALSO[item] || []).filter(k => k !== 'altitude' && files.some(about) && !files.some(f => f.check.has.includes(k))).map(k => html`<p class="soft">${c.also[k]}</p>`)}
+    ${COUNTED.includes(item) && new Set(files.map(f => f.check.id)).size < files.length && html`<p class="soft">${c.twice}</p>`}
+    <p class="soft">${c.eye[item]}</p>
+    ${mine ? html`<p class="vouch"><${Mark} state="mine" />${c.mine} <button type="button" class="plain" onClick=${() => vouch(p.id, files, false)}>${t.b.undo}</button></p>`
+    : lacks && open.length > 0 && !['expired', 'short'].includes(s.code) && html`<p>${c.askP}</p><button type="button" class="ghost" onClick=${() => vouch(p.id, open, true)}><${Icon} n="person" />${c.ask}</button>`}</div>`;
 }
 
 /** Prints by making a one-page PDF, which works on phones too. */
@@ -127,37 +142,34 @@ function Room() {
 }
 
 function Item({ p, s, open, onToggle, next, onNext, onView }) {
-  const t = env.t, k = s.key, it = t.items[k], d = p.data, [noted, setNoted] = useState(false), doc = DOCS.includes(k), hasFile = p.files.some(f => f.item === k), put = c => patch(p.id, c);
-  const tick = label => html`<${Check} id=${'v-' + k} label=${label} on=${d[k + '.ok']} onChange=${v => put({ [k + '.ok']: v })} />`;
+  const t = env.t, k = s.key, it = t.items[k], d = p.data, [noted, setNoted] = useState(false), hasFile = p.files.some(f => f.item === k), put = c => patch(p.id, c);
   return html`<section class=${`item ${s.state}${open ? ' open' : ''}`} id=${'r-' + k}>
     <h3><button type="button" aria-expanded=${open} aria-controls=${'p-' + k} onClick=${onToggle}><${Mark} state=${s.state} /><span class="name">${it.t}</span><span class="say">${sayStatus(s, env.lang)}</span><${Icon} n="down" /></button></h3>
     ${open && html`<div class="panel" id=${'p-' + k}>
       <p>${it.rule}</p>
-      ${COUNTED.includes(k) && html`<${Stepper} id=${'v-' + k} label=${t.f.have} value=${d[k + '.have']} onChange=${v => put({ [k + '.have']: v })} />`}
-      ${k === 'exit' && tick(t.f.inPlace)}
-      ${k === 'aid' && html`<${Kit} p=${p} />`}
-      ${k === 'phones' && html`<div class="fields"><${Field} id="v-hospital" label=${t.hospital} type="tel" value=${d.hospital} maxlength="60" onInput=${v => put({ hospital: v })} /><${Field} id="v-taxi" label=${t.taxi} type="tel" value=${d.taxi} maxlength="60" onInput=${v => put({ taxi: v })} /></div><div class="acts"><${Print} which="sheet" p=${p}>${t.f.sheet}<//></div>${tick(t.f.posted)}`}
-      ${k === 'light' && html`<${Room} />${tick(t.f.bigEnough)}`}
-      ${k === 'height' && tick(t.f.bigEnough)}
-      ${k === 'ac' && !d.high && tick(t.f.inPlace)}
-      ${!doc && !hasFile && html`<p class="soft">${t.f.photoTip}</p>`}
+      ${COUNTED.includes(k) && html`<p>${t.c.each(needs(d, k))}</p>`}
+      ${k === 'aid' && html`<div class="acts"><${Print} which="label" p=${p}>${t.f.kitLabel}<//></div>`}
+      ${k === 'phones' && html`<div class="fields"><${Field} id="v-hospital" label=${t.hospital} type="tel" value=${d.hospital} maxlength="60" onInput=${v => put({ hospital: v })} /><${Field} id="v-taxi" label=${t.taxi} type="tel" value=${d.taxi} maxlength="60" onInput=${v => put({ taxi: v })} /></div><div class="acts"><${Print} which="sheet" p=${p}>${t.f.sheet}<//></div>`}
+      ${k === 'light' && html`<${Room} />`}
+      ${!hasFile && html`<p class="soft">${k === 'ac' && d.high ? t.c.show.high : t.c.show[k]}</p>`}
       <${Files} p=${p} item=${k} onView=${onView} />
       ${DATED.includes(k) && html`<${Field} id=${'v-' + k} label=${t.f.until} type="date" value=${d[k + '.until']} onInput=${v => { put({ [k + '.until']: v }); dropGuess(p.id + k); }} />`}
+      <${Findings} p=${p} item=${k} s=${s} />
       <ul class="tips">${it.tips.map(x => html`<li>${x}</li>`)}</ul>
       ${noted || d['note.' + k] ? html`<div class="field"><label for=${'n-' + k}>${t.f.note}</label><textarea id=${'n-' + k} rows="2" maxlength="300" value=${d['note.' + k] || ''} onInput=${e => put({ ['note.' + k]: e.target.value })}></textarea><small>${t.f.noteHint}</small></div>` : html`<button type="button" class="plain" onClick=${() => setNoted(true)}>${t.f.addNote}</button>`}
-      ${s.state !== 'bad' && (next ? html`<button type="button" class="go next" onClick=${onNext}>${t.f.next(t.items[next].t)}</button>` : html`<a class="go next" href=${link(`/app/${p.id}/send`)}>${t.f.send}</a>`)}
+      ${s.state !== 'bad' && s.state !== 'look' && (next ? html`<button type="button" class="go next" onClick=${onNext}>${t.f.next(t.items[next].t)}</button>` : html`<a class="go next" href=${link(`/app/${p.id}/send`)}>${t.f.send}</a>`)}
     </div>`}</section>`;
 }
 
 /* ---------- the side of the folder ---------- */
 
 function Score({ p, r, sent }) {
-  const t = env.t.f, done = !r.bad.length;
-  return html`<section class=${'paper score' + (done ? ' done' : '')}>
+  const t = env.t.f, done = !r.bad.length, sure = done && !r.mine.length;
+  return html`<section class=${'paper score' + (sure ? ' done' : '')}>
     <p class="tally"><strong>${r.ready}</strong> ${t.of(r.total)}</p>
     <div class="meter" aria-hidden="true">${r.items.map(i => html`<i class=${i.state}></i>`)}</div>
-    ${done && html`<span class="stamp" aria-hidden="true">${t.stamp}</span>`}
-    <p>${done ? t.all12 : t.left(r.bad.length)} ${r.soon.length ? t.soonN(r.soon.length) : r.next ? t.nextOut(env.t.items[r.next.key].t, showDate(r.next.date, env.lang)) : ''}</p>
+    ${sure && html`<span class="stamp" aria-hidden="true">${t.stamp}</span>`}
+    <p>${sure ? t.all12 : done ? t.allMine : t.left(r.bad.length)} ${r.mine.length > 0 && html`${t.mineN(r.mine.length)} `}${r.soon.length ? t.soonN(r.soon.length) : r.next ? t.nextOut(env.t.items[r.next.key].t, showDate(r.next.date, env.lang)) : ''}</p>
     <a class=${sent ? 'ghost big' : 'go big'} href=${link(`/app/${p.id}/send`)}><${Icon} n="send" />${t.send}</a></section>`;
 }
 
@@ -226,7 +238,7 @@ export function Tabs({ at }) {
 export function AllProperties() {
   const t = env.t.f, T = env.t, [find, setFind] = useState(''), plain = s => latin(s || ''), wanted = find.trim() && plain(find);
   const list = state.properties.filter(p => !wanted || [p.data.name, p.data.address, p.data.ama].some(x => x && plain(x).includes(wanted))).map(p => ({ p, review: review(p.data, p.files), notice: notice(p.data) })).sort(byUrgency);
-  const step = x => (x.review.bad.length ? t.tMissing(`${T.items[x.review.bad[0].key].t}: ${sayStatus(x.review.bad[0], env.lang)}`, x.review.bad.length - 1) : x.review.next ? t.tFine(showDate(x.review.next.date, env.lang)) : t.tNone);
+  const step = x => (x.review.bad.length ? t.tMissing(`${T.items[x.review.bad[0].key].t}: ${sayStatus(x.review.bad[0], env.lang)}`, x.review.bad.length - 1) : x.review.mine.length ? t.mineN(x.review.mine.length) : x.review.next ? t.tFine(showDate(x.review.next.date, env.lang)) : t.tNone);
   return html`<div class="folder one"><section class="paper all"><h1>${t.all}</h1>${state.properties.length > 8 && html`<${Field} id="find" type="search" label=${t.find} value=${find} onInput=${setFind} />`}${!list.length && html`<p>${t.findNone}</p>`}<ul>${list.map(x => html`<li key=${x.p.id}><a href=${link('/app/' + x.p.id)}>
       <span class="who"><b>${nameOf(x.p)}</b>${x.notice && !x.notice.sent && html`<em>${x.notice.left < 0 ? t.tNoticeOver : t.tNoticeLeft(x.notice.left)}</em>`}</span>
       <span class="num"><strong>${x.review.ready}</strong> ${t.of(x.review.total)}<span class="meter" aria-hidden="true">${x.review.items.map(i => html`<i class=${i.state}></i>`)}</span></span>
@@ -240,7 +252,7 @@ export function Folder({ p }) {
   const toggle = k => setOpen(o => { const s = new Set(o); if (!s.delete(k)) s.add(k); return s; });
   const show = k => { setOpen(new Set([k])); requestAnimationFrame(() => { const e = document.getElementById('r-' + k); e?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); e?.querySelector('button')?.focus({ preventScroll: true }); }); };
   useEffect(() => { state.wish = ''; if (ITEMS.includes(wish)) show(wish); }, []);
-  const after = k => { const i = r.items.findIndex(x => x.key === k), rest = [...r.items.slice(i + 1), ...r.items.slice(0, i)]; return rest.find(x => x.state === 'bad')?.key; };
+  const after = k => { const i = r.items.findIndex(x => x.key === k), rest = [...r.items.slice(i + 1), ...r.items.slice(0, i)]; return rest.find(x => r.bad.includes(x))?.key; };
   return html`<div class="folder"><div class="paper list"><h1 class="unseen">${nameOf(p)}</h1><${Details} p=${p} open=${info} onToggle=${() => setInfo(!info)} />
       ${GROUPS.map(g => html`<h2 class="group">${env.t.groups[g.key]}</h2>${g.items.map(k => html`<${Item} key=${p.id + k} p=${p} s=${r.items.find(i => i.key === k)} open=${open.has(k)} onToggle=${() => toggle(k)} next=${after(k)} onNext=${() => show(after(k))} onView=${setView} />`)}`)}</div>
     <aside class="side">${live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Score} p=${p} r=${r} sent=${!!n?.sent} />${!live && html`<${Notice} p=${p} r=${r} onOpen=${show} />`}<${Remind} p=${p} /><${Keep} early=${early} /></aside>

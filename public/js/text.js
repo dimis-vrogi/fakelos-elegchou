@@ -30,7 +30,7 @@ const el = {
     ext: { t: 'Πυροσβεστήρες 6 κιλών', rule: 'Ένας φορητός ανά 100 τ.μ. μικτής επιφάνειας, ξηράς σκόνης ή νερού.', tips: ['Τουλάχιστον 6 κιλά, με κατασβεστική ικανότητα 21A-113B-C. Το γράφει η ετικέτα.', 'Φωτογραφίστε τον έτσι ώστε να διαβάζεται η ετικέτα.'] },
     smoke: { t: 'Ανιχνευτές καπνού', rule: 'Αυτόνομοι, στην οροφή, στα υπνοδωμάτια και στην κουζίνα.', tips: ['Πρέπει να καλύπτουν όλη την επιφάνεια. Για μεγάλο δωμάτιο δείτε την κάλυψη που γράφει ο κατασκευαστής.', 'Φωτογραφίστε κάθε ανιχνευτή στη θέση του.'] },
     exit: { t: 'Φωτιστικό ασφαλείας και σήμανση εξόδου', rule: 'Σε όλες τις εξόδους.', tips: ['Φωτογραφίστε κάθε έξοδο, να φαίνονται το φωτιστικό και η σήμανση.'] },
-    aid: { t: 'Φαρμακείο πρώτων βοηθειών', rule: 'Τα δέκα είδη της εγκυκλίου και επιγραφή στα ελληνικά και στα αγγλικά.', tips: ['Τσεκάρετε όσα έχετε. Φωτογραφίστε το κουτί κλειστό και ανοιχτό.'] },
+    aid: { t: 'Φαρμακείο πρώτων βοηθειών', rule: 'Τα δέκα είδη της εγκυκλίου και επιγραφή στα ελληνικά και στα αγγλικά.', tips: ['Φωτογραφίστε το κουτί κλειστό και ανοιχτό, με τις ετικέτες προς τα έξω.'] },
     phones: { t: 'Τηλέφωνα έκτακτης ανάγκης', rule: 'Κατάλογος μέσα στο ακίνητο, με νοσοκομείο και ταξί της περιοχής.', tips: ['Συμπληρώστε τα δύο τοπικά τηλέφωνα και τυπώστε το έτοιμο φύλλο.'] },
     light: { t: 'Φυσικός φωτισμός και αερισμός', rule: 'Σε κάθε υπνοδωμάτιο: κουφώματα τουλάχιστον 10% και ανοίγματα τουλάχιστον 5% του εμβαδού του.', tips: ['Τα κουφώματα πρέπει να βλέπουν σε κοινόχρηστο χώρο, σε ακάλυπτο ή σε ανοικτό ημιυπαίθριο.'] },
     height: { t: 'Ύψος τουλάχιστον 2,50 μ.', rule: 'Στα υπνοδωμάτια, στα καθιστικά και στην κουζίνα.', tips: ['Μετρήστε από το δάπεδο ως την οροφή στο πιο χαμηλό σημείο.'] },
@@ -44,11 +44,10 @@ const el = {
   hospital: 'Νοσοκομείο της περιοχής', taxi: 'Ταξί',
 
   st: {
-    missing: 'Λείπει', nofile: 'Λείπει το αρχείο', nodate: 'Συμπληρώστε τη λήξη', filed: 'Στον φάκελο', done: 'Εντάξει', exempt: 'Δεν απαιτείται σε αυτό το υψόμετρο',
+    missing: 'Λείπει', nofile: 'Λείπει το αρχείο', nodate: 'Συμπληρώστε τη λήξη', filed: 'Ελέγχθηκε', done: 'Ελέγχθηκε', wait: 'Ελέγχεται…', look: 'Θέλει τη ματιά σας', short: 'Δεν φτάνει το ελάχιστο', mine: d => (d ? `Το βεβαιώνετε εσείς, έως ${d}` : 'Το βεβαιώνετε εσείς'), exempt: 'Δεν απαιτείται σε αυτό το υψόμετρο',
     valid: d => `Ισχύει έως ${d}`, expired: d => `Έληξε ${d}`,
     soon: n => (n === 0 ? 'Λήγει σήμερα' : n === 1 ? 'Λήγει αύριο' : `Λήγει σε ${n} ημέρες`),
     count: (a, b) => `Έχετε ${a}, ${b === 1 ? 'χρειάζεται' : 'χρειάζονται'} ${b}`,
-    kit: (a, b) => `${a} από ${b} είδη`,
   },
 
   l: {
@@ -57,7 +56,7 @@ const el = {
     go: 'Φτιάξτε τον φάκελό σας', mine: 'Ανοίξτε τον φάκελό σας', ex: 'Δείτε ένα παράδειγμα', free: 'Ξεκινάτε αμέσως, χωρίς λογαριασμό.', stays: 'Χωρίς λογαριασμό. Τα έγγραφα μένουν στη συσκευή σας.',
     cover: 'Περιεχόμενα', coverNote: 'Παράδειγμα με φανταστικό ακίνητο',
     planH: 'Όταν έρθει το email, έχετε τουλάχιστον 10 ημέρες',
-    plan: [['Γράφετε πότε ήρθε', 'Η σελίδα μετρά αντίστροφα και βάζει πρώτα όσα λείπουν.'], ['Συμπληρώνετε τα κενά', 'Φωτογραφίζετε με το κινητό ή ανεβάζετε PDF. Αν το έγγραφο γράφει λήξη, σας την προτείνει.'], ['Στέλνετε τον φάκελο', 'Ένα PDF με όλα τα έγγραφα μέσα και μια έτοιμη απάντηση για το email.']],
+    plan: [['Γράφετε πότε ήρθε', 'Η σελίδα μετρά αντίστροφα και βάζει πρώτα όσα λείπουν.'], ['Συμπληρώνετε τα κενά', 'Φωτογραφίζετε με το κινητό ή ανεβάζετε PDF. Η σελίδα ελέγχει αν το έγγραφο είναι το σωστό και αν γράφει όσα πρέπει.'], ['Στέλνετε τον φάκελο', 'Ένα PDF με όλα τα έγγραφα μέσα και μια έτοιμη απάντηση για το email.']],
     rulesH: 'Τι ελέγχουν', rulesP: 'Δώδεκα πράγματα για κάθε ακίνητο. Ισχύουν από την 1η Οκτωβρίου 2025.', list: 'Τυπώστε τη λίστα', guide: 'Διαβάστε τον οδηγό',
     finesH: 'Τι κοστίζει μια παράβαση', fines: [['€5.000', 'Την πρώτη φορά, ακόμα κι αν λείπει ένα μόνο'], ['€10.000', 'Αν βρεθεί παράβαση ξανά μέσα σε έναν χρόνο'], ['€20.000', 'Για κάθε επόμενη ίδια παράβαση']],
     newsH: 'Τι αλλάζει', news: 'Στις 10 Δεκεμβρίου 2026 έγινε γνωστό ότι το Υπουργείο ετοιμάζει απόφαση που θα επιτρέπει πρόστιμο και χωρίς επίσκεψη, όταν η παράβαση φαίνεται από τα έγγραφα. Δεν έχει δημοσιευτεί ακόμα.', newsLink: 'Διαβάστε το δημοσίευμα',
@@ -65,7 +64,7 @@ const el = {
     faq: [
       ['Είναι επίσημη σελίδα;', 'Όχι. Είναι ανεξάρτητο εργαλείο και δεν συνδέεται με το Υπουργείο Τουρισμού, την ΑΑΔΕ ή την Airbnb. Οι πληροφορίες δεν είναι νομική συμβουλή.'],
       ['Πού μένουν τα έγγραφά μου;', 'Χωρίς λογαριασμό, μόνο στη συσκευή σας. Με λογαριασμό, κρυπτογραφημένα σε βάση δεδομένων στην Ευρωπαϊκή Ένωση. Τα διαγράφετε όποτε θέλετε.'],
-      ['Τι γίνεται αν μου λείπει κάτι;', 'Ο φάκελος το δείχνει πρώτο. Το PDF γράφει μόνο όσα έχετε, οπότε δεν δηλώνει κάτι που λείπει.'],
+      ['Τι γίνεται αν μου λείπει κάτι;', 'Ο φάκελος το δείχνει πρώτο. Τίποτα δεν παίρνει ✓ χωρίς αρχείο που το αποδεικνύει, και το PDF γράφει μόνο όσα έχετε.'],
       ['Έχω πολλά ακίνητα. Γίνεται;', 'Ναι. Επικολλάτε τη λίστα σας από το Excel, κάθε ακίνητο παίρνει τη δική του καρτέλα και βλέπετε ποιο χρειάζεται προσοχή.'],
       ['Έρχονται οι ελεγκτές χωρίς προειδοποίηση;', 'Ο νόμος προβλέπει ενημέρωση τουλάχιστον 10 ημέρες πριν. Ο ελεγκτής πρέπει να έχει υπηρεσιακή ταυτότητα και γραπτή εντολή ελέγχου.'],
       ['Ποιος πληρώνει το πρόστιμο;', 'Ο διαχειριστής του ακινήτου. Πρόστιμο υπάρχει και όταν κάποιος δεν επιτρέπει την είσοδο στους ελεγκτές.'],
@@ -83,13 +82,13 @@ const el = {
     calc: (e, s) => `Χρειάζονται ${many(e, 'πυροσβεστήρας', 'πυροσβεστήρες')} και ${many(s, 'ανιχνευτής καπνού', 'ανιχνευτές καπνού')}.`,
     details: 'Στοιχεία ακινήτου', bedsN: n => (n ? many(n, 'υπνοδωμάτιο', 'υπνοδωμάτια') : 'χωρίς υπνοδωμάτιο'), m2N: n => `${n} τ.μ.`, noAma: 'Χωρίς ΑΜΑ',
     del: 'Διαγραφή ακινήτου', deleted: n => `Το ακίνητο «${n}» διαγράφηκε.`,
-    until: 'Πότε λήγει;', have: 'Πόσα έχετε;', inPlace: 'Υπάρχει στο ακίνητο', posted: 'Το έχω αναρτήσει στο ακίνητο', bigEnough: 'Το μέτρησα και ισχύει',
-    file: 'Φωτογραφία ή PDF', another: 'Προσθήκη κι άλλου', drop: 'Αφήστε εδώ τα αρχεία', view: 'Άνοιγμα', fileDel: n => `Το αρχείο «${n}» διαγράφηκε.`, pages: n => many(n, 'σελίδα', 'σελίδες'), reading: 'Διαβάζω το αρχείο…', uploading: 'Ανεβαίνει…', photoTip: 'Μια φωτογραφία βοηθά να αποδείξετε ότι υπάρχει.',
+    until: 'Πότε λήγει;', 
+    file: 'Φωτογραφία ή PDF', another: 'Προσθήκη κι άλλου', drop: 'Αφήστε εδώ τα αρχεία', view: 'Άνοιγμα', fileDel: n => `Το αρχείο «${n}» διαγράφηκε.`, pages: n => many(n, 'σελίδα', 'σελίδες'), reading: 'Διαβάζω το αρχείο…', uploading: 'Ανεβαίνει…',
     guess: d => `Στο έγγραφο βρήκα ${d}. Είναι η λήξη;`,
     note: 'Σημείωση για τον ελεγκτή', noteHint: 'Προαιρετικά. Μπαίνει στο PDF.', addNote: 'Προσθήκη σημείωσης',
-    kitAll: 'Τα έχω όλα', kitLabel: 'Τυπώστε την επιγραφή', sheet: 'Τυπώστε το φύλλο',
+    kitLabel: 'Τυπώστε την επιγραφή', sheet: 'Τυπώστε το φύλλο',
     room: 'Εμβαδόν υπνοδωματίου σε τ.μ.', roomOut: (a, b) => `Χρειάζεται κουφώματα τουλάχιστον ${a} τ.μ., που ανοίγουν τουλάχιστον ${b} τ.μ.`,
-    of: n => `από ${n} έτοιμα`, all12: 'Ο φάκελος είναι πλήρης.', left: n => (n === 1 ? 'Μένει 1 εκκρεμότητα.' : `Μένουν ${n} εκκρεμότητες.`), soonN: n => (n === 1 ? '1 έγγραφο λήγει μέσα σε 30 ημέρες.' : `${n} έγγραφα λήγουν μέσα σε 30 ημέρες.`),
+    of: n => `από ${n} ελέγχθηκαν`, all12: 'Ο φάκελος είναι πλήρης.', allMine: 'Δεν λείπει τίποτα.', mineN: n => (n === 1 ? '1 το βεβαιώνετε εσείς.' : `${n} τα βεβαιώνετε εσείς.`), left: n => (n === 1 ? 'Μένει 1 εκκρεμότητα.' : `Μένουν ${n} εκκρεμότητες.`), soonN: n => (n === 1 ? '1 έγγραφο λήγει μέσα σε 30 ημέρες.' : `${n} έγγραφα λήγουν μέσα σε 30 ημέρες.`),
     nextOut: (t, d) => `Επόμενη λήξη: ${t}, ${d}.`, stamp: 'ΠΛΗΡΗΣ',
     noticeH: 'Ήρθε email ελέγχου;', noticeP: 'Γράψτε πότε ήρθε και ξεκινά η αντίστροφη μέτρηση.', noticeGo: 'Ναι, ήρθε', on: 'Ημερομηνία ειδοποίησης', due: 'Προθεσμία, αν τη γράφει', ref: 'Αριθμός πρωτοκόλλου', office: 'Υπηρεσία που το έστειλε', more: 'Στοιχεία της ειδοποίησης',
     leftDays: n => (n === 0 ? 'Σήμερα' : n === 1 ? '1 ημέρα' : `${n} ημέρες`), leftTo: (n, d) => (n === 0 ? `Τελευταία ημέρα, ${d}` : n === 1 ? `Μένει έως ${d}` : `Μένουν έως ${d}`), over: d => `Η προθεσμία πέρασε στις ${d}`, overH: 'Εκπρόθεσμο', min: 'Υπολογίζεται με το ελάχιστο των 10 ημερών. Αν το email γράφει άλλη ημερομηνία, ισχύει εκείνη.',
@@ -108,9 +107,33 @@ const el = {
     tProp: 'Ακίνητο', tReady: 'Έτοιμα', tNext: 'Επόμενο βήμα', tNoticeLeft: n => `Έλεγχος σε ${many(n, 'ημέρα', 'ημέρες')}`, tNoticeOver: 'Η προθεσμία πέρασε', tMissing: (t, n) => (n ? `${t} και ${n} ακόμα` : t), tFine: d => `Επόμενη λήξη ${d}`, tNone: 'Όλα έτοιμα',
   },
 
+  c: {
+    h: 'Τι διάβασα στα αρχεία', yes: 'βρέθηκε', no: 'δεν βρέθηκε', busy: 'Ελέγχω το αρχείο…', busyP: 'Οι φωτογραφίες και τα σκαναρισμένα θέλουν λίγα δευτερόλεπτα. Ο έλεγχος γίνεται στη συσκευή σας.', against: 'Το αρχείο γράφει λιγότερο.', stuck: 'Δεν έγινε ο έλεγχος. Την πρώτη φορά που διαβάζεται φωτογραφία χρειάζεται σύνδεση.',
+    none: 'δεν διαβάζεται τίποτα. Δοκιμάστε πιο κοντινή και φωτεινή φωτογραφία, ή ανεβάστε PDF.', other: t => `μοιάζει με άλλο έγγραφο: ${t}.`, stray: t => `δεν φαίνεται σχετικό με «${t}».`, dumb: 'δεν βρήκα λέξεις που να δείχνουν τι είναι.', move: t => `Μεταφορά στο «${t}»`,
+    ask: 'Το κοίταξα και το βεβαιώνω', askP: 'Αν τα κενά φαίνονται στο αρχείο, αλλά δεν μπόρεσα να τα διαβάσω, βεβαιώστε το εσείς. Δεν παίρνει ✓, μένει ως δική σας δήλωση.', mine: 'Το βεβαιώσατε εσείς, όχι το πρόγραμμα.',
+    noPlace: 'Συμπληρώστε τη διεύθυνση στα στοιχεία του ακινήτου.', noNumber: 'Συμπληρώστε το πιο πάνω.', noDate: 'Συμπληρώστε τη λήξη πιο πάνω.', twice: 'Η ίδια φωτογραφία μετρά μία φορά.',
+    each: n => (n === 1 ? 'Χρειάζεται μία φωτογραφία.' : `Χρειάζονται ${n} φωτογραφίες, μία για το καθένα.`),
+    also: { stay: 'Δεν βρήκα αναφορά σε βραχυχρόνια μίσθωση. Ρωτήστε την ασφαλιστική αν την καλύπτει.', licence: 'Δεν βρήκα αριθμό άδειας της εταιρείας. Ζητήστε να τον γράψουν.' },
+    k: {
+      policy: 'Είναι ασφαλιστήριο συμβόλαιο', liability: 'Καλύπτει αστική ευθύνη', place: 'Γράφει τη διεύθυνση ή τον ΑΜΑ του ακινήτου', until: 'Γράφει τη λήξη που συμπληρώσατε', yde: 'Είναι υπεύθυνη δήλωση ηλεκτρολόγου', rcd: 'Βεβαιώνει ρελέ διαρροής', rodent: 'Γράφει μυοκτονία', insect: 'Γράφει απεντόμωση', permit: 'Είναι οικοδομική άδεια ή τακτοποίηση', home: 'Γράφει κατοικία ή κύρια χρήση',
+      photo: 'Είναι φωτογραφία', ext: 'Γράφει πυροσβεστήρας', kilos: 'Τουλάχιστον 6 κιλά ή λίτρα', rating: 'Τουλάχιστον 21A-113B', smoke: 'Γράφει ανιχνευτής καπνού ή EN 14604', exit: 'Φαίνεται η λέξη ΕΞΟΔΟΣ', labelEl: 'Επιγραφή ΠΡΩΤΕΣ ΒΟΗΘΕΙΕΣ', labelEn: 'Επιγραφή FIRST AID',
+      peroxide: 'Οξυζενέ', iodine: 'Ιωδιούχος ποβιδόνη', gauze: 'Γάζες', plaster: 'Λευκοπλάστ', elastic: 'Ελαστικός επίδεσμος', tape: 'Ταινία στερέωσης', pressure: 'Αιμοστατικοί επίδεσμοι', burn: 'Υδρογέλη για εγκαύματα', sting: 'Στικ αμμωνίας', gloves: 'Γάντια',
+      n112: '112', n100: '100', n199: '199', n166: '166', n210: '210 7793777', n108: '108', n1056: '1056', hospital: 'Το τηλέφωνο του νοσοκομείου', taxi: 'Το τηλέφωνο για ταξί',
+      light: 'Γράφει φυσικό φωτισμό', air: 'Γράφει αερισμό', share: 'Ποσοστά τουλάχιστον 10% και 5%', height: 'Γράφει ύψος', metres: 'Κάθε ύψος τουλάχιστον 2,50 μ.', ac: 'Γράφει κλιματιστικό', cool: 'Γράφει ψύξη', heat: 'Γράφει θέρμανση', altitude: 'Υψόμετρο 600 μ. ή πιο ψηλά',
+    },
+    show: {
+      ins: 'Ανεβάστε το συμβόλαιο.', yde: 'Ανεβάστε την υπεύθυνη δήλωση του ηλεκτρολόγου.', pest: 'Ανεβάστε το πιστοποιητικό.', permit: 'Ανεβάστε την άδεια ή τη δήλωση τακτοποίησης.', ext: 'Φωτογραφίστε την ετικέτα από κοντά, να διαβάζονται τα κιλά και το 21A-113B-C.', smoke: 'Φωτογραφίστε τον από κοντά, να διαβάζεται η ένδειξη ή το EN 14604.', exit: 'Φωτογραφίστε την έξοδο, να διαβάζεται η πινακίδα.',
+      aid: 'Φωτογραφίστε την επιγραφή του κουτιού και τα είδη με τις ετικέτες τους. Για τα είδη κάνει και η απόδειξη ή η λίστα του φαρμακείου.', phones: 'Φωτογραφίστε το φύλλο εκεί που το αναρτήσατε.', light: 'Ανεβάστε βεβαίωση μηχανικού που γράφει τα ποσοστά για κάθε υπνοδωμάτιο.', height: 'Ανεβάστε κάτοψη, τομή ή βεβαίωση μηχανικού που γράφει τα ύψη.', ac: 'Φωτογραφίστε το ταμπελάκι του κλιματιστικού ή ανεβάστε το τιμολόγιό του.', high: 'Σε αυτό το υψόμετρο δεν απαιτείται, αλλά χρειάζεται κάτι που να το δείχνει: τοπογραφικό ή βεβαίωση που γράφει το υψόμετρο.',
+    },
+    eye: {
+      ins: 'Αυτά δεν τα ελέγχω: αν το έγγραφο είναι γνήσιο και αν η εταιρεία έχει άδεια.', yde: 'Αυτά δεν τα ελέγχω: αν το έγγραφο είναι γνήσιο, υπογεγραμμένο και από ηλεκτρολόγο με άδεια.', pest: 'Αυτά δεν τα ελέγχω: αν το έγγραφο είναι γνήσιο και αν η εταιρεία έχει άδεια.', permit: 'Αυτό δεν το ελέγχω: αν η άδεια καλύπτει όλους τους χώρους που νοικιάζετε.', ext: 'Αυτά δεν τα ελέγχω: πού βρίσκεται και πότε θέλει αναγόμωση.', smoke: 'Αυτό δεν το ελέγχω: αν είναι στην οροφή, στα υπνοδωμάτια και στην κουζίνα.', exit: 'Αυτά δεν τα ελέγχω: αν υπάρχει φωτιστικό και αν καλύπτονται όλες οι έξοδοι.',
+      aid: 'Αυτά δεν τα ελέγχω: οι ποσότητες και οι ημερομηνίες λήξης.', phones: 'Αυτό δεν το ελέγχω: αν το φύλλο φαίνεται εύκολα μέσα στο ακίνητο.', light: 'Αυτό δεν το ελέγχω: αν η βεβαίωση καλύπτει κάθε υπνοδωμάτιο.', height: 'Αυτό δεν το ελέγχω: αν τα ύψη είναι όλων των χώρων.', ac: 'Αυτό δεν το ελέγχω: αν υπάρχει σε κάθε υπνοδωμάτιο.',
+    },
+  },
+
   s: {
     h: 'Ο φάκελος, όπως θα τον στείλετε', back: 'Πίσω στον φάκελο',
-    gaps: n => (n === 1 ? 'Λείπει 1 ακόμα. Το PDF γράφει μόνο όσα έχετε.' : `Λείπουν ${n} ακόμα. Το PDF γράφει μόνο όσα έχετε.`), none: 'Δεν λείπει τίποτα.', empty: 'Δεν υπάρχει ακόμα κάτι έτοιμο για τον φάκελο.',
+    gaps: n => (n === 1 ? 'Λείπει 1 ακόμα. Το PDF γράφει μόνο όσα έχετε.' : `Λείπουν ${n} ακόμα. Το PDF γράφει μόνο όσα έχετε.`), none: 'Δεν λείπει τίποτα.', mine: l => `Αυτά τα βεβαιώνετε εσείς, δεν τα επιβεβαίωσε ο έλεγχος: ${l}.`, empty: 'Δεν υπάρχει ακόμα κάτι έτοιμο για τον φάκελο.',
     pdf: 'Αποθήκευση PDF', making: 'Ετοιμάζεται το PDF…', step: (a, b) => `Έγγραφο ${a} από ${b}…`, made: (n, s) => `Έτοιμο: ${many(n, 'σελίδα', 'σελίδες')}, ${s}.`, big: 'Πολλά email δεν δέχονται συνημμένα πάνω από 20 MB. Αν δεν φύγει, στείλτε τα πρωτότυπα σε δύο email.', flat: n => `Το «${n}» είναι κλειδωμένο για επεξεργασία, γι' αυτό μπήκε ως εικόνα.`, skip: n => `Το «${n}» δεν μπήκε στο PDF. Στείλτε το χωριστά.`, declined: 'Το αρχείο δεν αποθηκεύτηκε.', noSave: 'Από εδώ δεν γίνεται αποθήκευση αρχείου.',
     lang: 'Γλώσσα του PDF', langs: { el: 'Ελληνικά, για τον έλεγχο', en: 'Αγγλικά, για εσάς' },
     share: 'Αποστολή του PDF', shareP: 'Με email ή μήνυμα, από το κινητό σας.',
@@ -210,7 +233,7 @@ const en = {
     ext: { t: '6 kg fire extinguishers', rule: 'One portable extinguisher per 100 m² of gross area, dry powder or water.', tips: ['At least 6 kg, rated 21A-113B-C. The label says so.', 'Take the photo so that the label can be read.'] },
     smoke: { t: 'Smoke detectors', rule: 'Stand-alone, on the ceiling, in the bedrooms and the kitchen.', tips: ['They must cover the whole area. For a large room, check the coverage the maker states.', 'Photograph each detector in its place.'] },
     exit: { t: 'Emergency light and exit sign', rule: 'At every exit.', tips: ['Photograph each exit so that both the light and the sign show.'] },
-    aid: { t: 'First-aid kit', rule: 'The ten items in the circular, and a label in Greek and English.', tips: ['Tick what you have. Photograph the box closed and open.'] },
+    aid: { t: 'First-aid kit', rule: 'The ten items in the circular, and a label in Greek and English.', tips: ['Photograph the box closed and open, with the labels facing out.'] },
     phones: { t: 'Emergency phone list', rule: 'A list inside the property, with the local hospital and taxi.', tips: ['Fill in the two local numbers and print the ready sheet.'] },
     light: { t: 'Natural light and ventilation', rule: 'In every bedroom: windows at least 10% and openings at least 5% of its floor area.', tips: ['Windows must face a common area, an uncovered open area or an open semi-outdoor space.'] },
     height: { t: 'Ceilings at least 2.50 m', rule: 'In bedrooms, living rooms and the kitchen.', tips: ['Measure from floor to ceiling at the lowest point.'] },
@@ -224,11 +247,10 @@ const en = {
   hospital: 'Nearest hospital', taxi: 'Taxi',
 
   st: {
-    missing: 'Missing', nofile: 'File missing', nodate: 'Add the expiry date', filed: 'In the file', done: 'In place', exempt: 'Not required at this altitude',
+    missing: 'Missing', nofile: 'File missing', nodate: 'Add the expiry date', filed: 'Checked', done: 'Checked', wait: 'Being checked…', look: 'Needs your eye', short: 'Below the minimum', mine: d => (d ? `You vouch for it, until ${d}` : 'You vouch for it'), exempt: 'Not required at this altitude',
     valid: d => `Valid until ${d}`, expired: d => `Expired ${d}`,
     soon: n => (n === 0 ? 'Expires today' : n === 1 ? 'Expires tomorrow' : `Expires in ${n} days`),
     count: (a, b) => `You have ${a}, you need ${b}`,
-    kit: (a, b) => `${a} of ${b} items`,
   },
 
   l: {
@@ -237,7 +259,7 @@ const en = {
     go: 'Start your file', mine: 'Open your file', ex: 'See an example', free: 'You start right away, no account needed.', stays: 'No account. Your documents stay on your device.',
     cover: 'Contents', coverNote: 'Example with an invented property',
     planH: 'When the email arrives, you have at least 10 days',
-    plan: [['Enter when it arrived', 'The page counts down and puts what’s missing first.'], ['Fill the gaps', 'Take photos with your phone or upload PDFs. If a document shows an expiry date, the page suggests it.'], ['Send the file', 'One PDF with every document inside, and a ready reply in Greek.']],
+    plan: [['Enter when it arrived', 'The page counts down and puts what’s missing first.'], ['Fill the gaps', 'Take photos with your phone or upload PDFs. The page checks that it’s the right document and says what it must.'], ['Send the file', 'One PDF with every document inside, and a ready reply in Greek.']],
     rulesH: 'What they check', rulesP: 'Twelve things for each property. In force since 1 October 2025.', list: 'Print the list', guide: 'Read the guide',
     finesH: 'What a violation costs', fines: [['€5,000', 'The first time, even if only one thing is missing'], ['€10,000', 'If a violation is found again within a year'], ['€20,000', 'For each further repeat of the same violation']],
     newsH: 'What is changing', news: 'On 10 December 2026 it was reported that the Ministry is preparing a decision that would allow fines without a visit, when the documents show the violation. It hasn’t been published yet.', newsLink: 'Read the report (in Greek)',
@@ -245,7 +267,7 @@ const en = {
     faq: [
       ['Is this an official site?', 'No. It’s an independent tool and isn’t connected to the Ministry of Tourism, the tax authority (AADE) or Airbnb. The information isn’t legal advice.'],
       ['Where are my documents kept?', 'Without an account, only on your device. With an account, encrypted in a database in the European Union. You can delete them whenever you like.'],
-      ['What if something is missing?', 'The file shows it first. The PDF lists only what you have, so it never claims something that’s missing.'],
+      ['What if something is missing?', 'The file shows it first. Nothing gets a ✓ without a file that proves it, and the PDF lists only what you have.'],
       ['I have several properties. Does that work?', 'Yes. You paste your list from Excel, each property gets its own tab, and you see which one needs attention.'],
       ['Do inspectors come without warning?', 'The law requires at least 10 days’ notice. The inspector must carry an official ID and a written inspection order.'],
       ['Who pays the fine?', 'The property’s manager. There is also a fine for refusing to let inspectors in.'],
@@ -263,13 +285,13 @@ const en = {
     calc: (e, s) => `You need ${many(e, 'fire extinguisher', 'fire extinguishers')} and ${many(s, 'smoke detector', 'smoke detectors')}.`,
     details: 'Property details', bedsN: n => (n ? many(n, 'bedroom', 'bedrooms') : 'no bedroom'), m2N: n => `${n} m²`, noAma: 'No AMA number',
     del: 'Delete property', deleted: n => `Deleted the property “${n}”.`,
-    until: 'When does it expire?', have: 'How many do you have?', inPlace: 'It’s in the property', posted: 'It’s on display in the property', bigEnough: 'I measured it and it’s fine',
-    file: 'Photo or PDF', another: 'Add another', drop: 'Drop the files here', view: 'Open', fileDel: n => `Deleted the file “${n}”.`, pages: n => many(n, 'page', 'pages'), reading: 'Reading the file…', uploading: 'Uploading…', photoTip: 'A photo helps you prove it’s there.',
+    until: 'When does it expire?', 
+    file: 'Photo or PDF', another: 'Add another', drop: 'Drop the files here', view: 'Open', fileDel: n => `Deleted the file “${n}”.`, pages: n => many(n, 'page', 'pages'), reading: 'Reading the file…', uploading: 'Uploading…',
     guess: d => `The document shows ${d}. Is that the expiry date?`,
     note: 'Note for the inspector', noteHint: 'Optional. It goes in the PDF, so write it in Greek.', addNote: 'Add a note',
-    kitAll: 'I have them all', kitLabel: 'Print the label', sheet: 'Print the sheet',
+    kitLabel: 'Print the label', sheet: 'Print the sheet',
     room: 'Bedroom floor area in m²', roomOut: (a, b) => `It needs windows of at least ${a} m² that open at least ${b} m².`,
-    of: n => `of ${n} ready`, all12: 'This file is complete.', left: n => (n === 1 ? '1 item left.' : `${n} items left.`), soonN: n => (n === 1 ? '1 document expires within 30 days.' : `${n} documents expire within 30 days.`),
+    of: n => `of ${n} checked`, all12: 'This file is complete.', allMine: 'Nothing is missing.', mineN: n => `You vouch for ${n}.`, left: n => (n === 1 ? '1 item left.' : `${n} items left.`), soonN: n => (n === 1 ? '1 document expires within 30 days.' : `${n} documents expire within 30 days.`),
     nextOut: (t, d) => `Next to expire: ${t}, ${d}.`, stamp: 'COMPLETE',
     noticeH: 'Received an inspection email?', noticeP: 'Enter when it arrived and the countdown starts.', noticeGo: 'Yes, it arrived', on: 'Date of the notice', due: 'Deadline, if it gives one', ref: 'Reference number', office: 'Office that sent it', more: 'Details of the notice',
     leftDays: n => (n === 0 ? 'Today' : n === 1 ? '1 day' : `${n} days`), leftTo: (n, d) => (n === 0 ? `Last day, ${d}` : `left, until ${d}`), over: d => `The deadline passed on ${d}`, overH: 'Overdue', min: 'Counted from the 10-day minimum. If the email gives another date, that one applies.',
@@ -288,9 +310,33 @@ const en = {
     tProp: 'Property', tReady: 'Ready', tNext: 'Next step', tNoticeLeft: n => `Inspection in ${many(n, 'day', 'days')}`, tNoticeOver: 'The deadline has passed', tMissing: (t, n) => (n ? `${t} and ${n} more` : t), tFine: d => `Next expiry ${d}`, tNone: 'All ready',
   },
 
+  c: {
+    h: 'What I read in the files', yes: 'found', no: 'not found', busy: 'Checking the file…', busyP: 'Photos and scans take a few seconds. The check runs on your device.', against: 'The file states less.', stuck: 'The check didn’t run. Reading a photo for the first time needs a connection.',
+    none: 'nothing can be read. Try a closer, brighter photo, or upload a PDF.', other: t => `this looks like another document: ${t}.`, stray: t => `this doesn’t seem to be about “${t}”.`, dumb: 'I found no words that show what it is.', move: t => `Move to “${t}”`,
+    ask: 'I checked it and I vouch for it', askP: 'If the file does show what’s missing but I couldn’t read it, you can vouch for it. It gets no ✓ and stays marked as your own statement.', mine: 'You vouched for this, not the program.',
+    noPlace: 'Add the address in the property’s details.', noNumber: 'Fill it in above.', noDate: 'Add the expiry date above.', twice: 'The same photo counts once.',
+    each: n => (n === 1 ? 'You need one photo.' : `You need ${n} photos, one for each.`),
+    also: { stay: 'I found no mention of short-term rental. Ask the insurer whether it’s covered.', licence: 'I found no licence number for the company. Ask them to add it.' },
+    k: {
+      policy: 'It’s an insurance policy', liability: 'Covers public liability', place: 'Shows the property’s address or AMA number', until: 'Shows the expiry date you entered', yde: 'It’s an electrician’s declaration', rcd: 'Confirms a residual-current device', rodent: 'Mentions rodent control', insect: 'Mentions insect control', permit: 'It’s a building permit or legalisation', home: 'Mentions a residence or primary use',
+      photo: 'It’s a photo', ext: 'Says fire extinguisher', kilos: 'At least 6 kg or litres', rating: 'At least 21A-113B', smoke: 'Says smoke detector or EN 14604', exit: 'Shows the word EXIT', labelEl: 'Label ΠΡΩΤΕΣ ΒΟΗΘΕΙΕΣ', labelEn: 'Label FIRST AID',
+      peroxide: 'Hydrogen peroxide', iodine: 'Povidone-iodine', gauze: 'Gauze', plaster: 'Fabric plaster', elastic: 'Elastic bandage', tape: 'Adhesive tape', pressure: 'Pressure bandages', burn: 'Burn hydrogel', sting: 'Ammonia stick', gloves: 'Gloves',
+      n112: '112', n100: '100', n199: '199', n166: '166', n210: '210 7793777', n108: '108', n1056: '1056', hospital: 'The hospital’s number', taxi: 'The taxi number',
+      light: 'Mentions natural light', air: 'Mentions ventilation', share: 'Percentages of at least 10% and 5%', height: 'Mentions the height', metres: 'Every height at least 2.50 m', ac: 'Says air conditioner', cool: 'Mentions cooling', heat: 'Mentions heating', altitude: 'Altitude of 600 m or higher',
+    },
+    show: {
+      ins: 'Upload the policy.', yde: 'Upload the electrician’s declaration.', pest: 'Upload the certificate.', permit: 'Upload the permit or the legalisation.', ext: 'Photograph the label up close, so that the kilos and 21A-113B-C can be read.', smoke: 'Photograph it up close, so that its marking or EN 14604 can be read.', exit: 'Photograph the exit so that the sign can be read.',
+      aid: 'Photograph the label on the box, and the items with their labels. For the items, the pharmacy’s receipt or list works too.', phones: 'Photograph the sheet where you put it up.', light: 'Upload an engineer’s statement with the percentages for each bedroom.', height: 'Upload a floor plan, a section or an engineer’s statement that shows the heights.', ac: 'Photograph the unit’s rating plate, or upload its invoice.', high: 'It isn’t required at this altitude, but something has to show it: a survey plan or a statement with the altitude.',
+    },
+    eye: {
+      ins: 'I don’t check whether the document is genuine or the insurer is licensed.', yde: 'I don’t check whether the document is genuine, signed and from a licensed electrician.', pest: 'I don’t check whether the document is genuine or the company is licensed.', permit: 'I don’t check whether the permit covers every room you rent out.', ext: 'I don’t check where it stands or when it’s due for service.', smoke: 'I don’t check whether it’s on the ceiling, in the bedrooms and in the kitchen.', exit: 'I don’t check whether there is a light, or whether every exit is covered.',
+      aid: 'I don’t check quantities or use-by dates.', phones: 'I don’t check whether the sheet is easy to see in the property.', light: 'I don’t check whether the statement covers every bedroom.', height: 'I don’t check whether the heights cover every room.', ac: 'I don’t check whether every bedroom has one.',
+    },
+  },
+
   s: {
     h: 'The file, as you’ll send it', back: 'Back to the file',
-    gaps: n => (n === 1 ? '1 item is still missing. The PDF lists only what you have.' : `${n} items are still missing. The PDF lists only what you have.`), none: 'Nothing is missing.', empty: 'Nothing is ready for the file yet.',
+    gaps: n => (n === 1 ? '1 item is still missing. The PDF lists only what you have.' : `${n} items are still missing. The PDF lists only what you have.`), none: 'Nothing is missing.', mine: l => `You vouch for these; the check couldn’t confirm them: ${l}.`, empty: 'Nothing is ready for the file yet.',
     pdf: 'Save PDF', making: 'Preparing the PDF…', step: (a, b) => `Document ${a} of ${b}…`, made: (n, s) => `Ready: ${many(n, 'page', 'pages')}, ${s}.`, big: 'Many mailboxes refuse attachments over 20 MB. If it won’t go, send the originals in two emails.', flat: n => `“${n}” is locked for editing, so it went in as a picture.`, skip: n => `“${n}” isn’t in the PDF. Send it separately.`, declined: 'The file wasn’t saved.', noSave: 'Files can’t be saved from here.',
     lang: 'Language of the PDF', langs: { el: 'Greek, for the inspectors', en: 'English, for you' },
     share: 'Send the PDF', shareP: 'By email or message, from your phone.',
@@ -379,9 +425,10 @@ export const showSize = (bytes, lang) => {
 /** One status as words, for the lists on screen. */
 export function sayStatus(s, lang) {
   const t = TEXT[lang].st;
+  if (s.state === 'mine') return t.mine(s.date ? showDate(s.date, lang) : '');
   if (s.code === 'valid' || s.code === 'expired') return t[s.code](showDate(s.date, lang));
   if (s.code === 'soon') return t.soon(s.days);
-  if (s.code === 'count' || s.code === 'kit') return t[s.code](s.have, s.need);
+  if (s.code === 'count') return t.count(s.have, s.need);
   return t[s.code];
 }
 

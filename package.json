@@ -1,6 +1,6 @@
 {
   "name": "fakelos-elegchou",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Φάκελος Ελέγχου: the inspection file for short-term rentals in Greece",
   "private": true,
   "type": "module",
@@ -18,10 +18,13 @@
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
+    "@tesseract.js-data/ell": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "htm": "^3.1.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "pg": "^8.23.1",
-    "preact": "^10.29.8"
+    "preact": "^10.29.8",
+    "tesseract.js": "7.0.0"
   }
 }

@@ -1,4 +1,4 @@
-import { ITEMS, MAX_FILE, MAX_FILES, clean, review, sniff } from '../public/js/rules.js';
+import { ITEMS, MAX_FILE, MAX_FILES, clean, cleanCheck, review, sniff } from '../public/js/rules.js';
 import { calendar } from '../public/js/ics.js';
 import * as auth from './auth.js';
 import { config } from './config.js';
@@ -7,7 +7,7 @@ import * as db from './db.js';
 import { Fail, address, json, limit, readBody, readJson } from './http.js';
 
 const MAX_PROPERTIES = 100;
-const FILE = `json_build_object('id', f.id, 'item', f.item, 'name', f.name, 'mime', f.mime, 'size', f.size, 'pages', f.pages, 'at', to_char(f.created_at at time zone 'Europe/Athens', 'YYYY-MM-DD'))`;
+const FILE = `json_build_object('id', f.id, 'item', f.item, 'name', f.name, 'mime', f.mime, 'size', f.size, 'pages', f.pages, 'check', f.verdict, 'at', to_char(f.created_at at time zone 'Europe/Athens', 'YYYY-MM-DD'))`;
 
 export const propertiesOf = userId => db.rows(`select p.id, p.data,
     coalesce((select json_agg(${FILE} order by f.created_at, f.id) from ~files f where f.property_id = p.id and f.deleted_at is null), '[]') as files
@@ -96,16 +96,24 @@ const routes = [
     const body = await readBody(req, MAX_FILE), mime = sniff(body);
     if (!mime) throw new Fail('type', 415);
     // Only for a photo that was turned: it keeps its kind, so its size hardly changes.
-    const f = await db.one(`update ~files f set body = $1, size = $2 from ~properties p where p.id = f.property_id and f.id = $3 and p.user_id = $4 and f.deleted_at is null and f.mime = $5 and $2 <= f.size * 2 + 200000 returning ${FILE} as f`, [seal(id, body), body.length, id, user.id, mime]);
+    const f = await db.one(`update ~files f set body = $1, size = $2, verdict = null from ~properties p where p.id = f.property_id and f.id = $3 and p.user_id = $4 and f.deleted_at is null and f.mime = $5 and $2 <= f.size * 2 + 200000 returning ${FILE} as f`, [seal(id, body), body.length, id, user.id, mime]);
     if (!f) throw new Fail('any', 404);
     return [f.f];
+  }],
+  // What the browser found in the file. It only concerns the host's own folder, so the host's browser may say it.
+  ['PATCH', /^\/api\/files\/(\w+)$/, 1, async ({ req, user, id }) => {
+    limit('ck:' + user.id, 600, 60);
+    const check = cleanCheck((await readJson(req)).check);
+    if (!check) throw new Fail('any');
+    if (!(await db.run('update ~files f set verdict = $1 from ~properties p where p.id = f.property_id and f.id = $2 and p.user_id = $3 and f.deleted_at is null', [check, id, user.id]))) throw new Fail('any', 404);
+    return [null];
   }],
   ['DELETE', /^\/api\/files\/(\w+)$/, 1, async ({ user, id }) => { await flag(user, id, 'now()'); return [null]; }],
   ['POST', /^\/api\/files\/(\w+)\/restore$/, 1, async ({ user, id }) => { await flag(user, id, 'null'); return [null]; }],
 
   ['GET', /^\/api\/admin$/, 2, async () => {
     const users = await db.rows(`select u.id, u.email, to_char(u.created_at, 'YYYY-MM-DD') as since, to_char(u.seen_at, 'YYYY-MM-DD') as seen, (select count(*) from ~properties p where p.user_id = u.id and p.deleted_at is null) as properties from ~users u order by u.id desc limit 500`);
-    const all = await db.rows(`select p.data, coalesce((select json_agg(json_build_object('item', f.item)) from ~files f where f.property_id = p.id and f.deleted_at is null), '[]') as files from ~properties p where p.deleted_at is null`);
+    const all = await db.rows(`select p.data, coalesce((select json_agg(json_build_object('item', f.item, 'check', f.verdict)) from ~files f where f.property_id = p.id and f.deleted_at is null), '[]') as files from ~properties p where p.deleted_at is null`);
     const [sum] = await db.rows('select (select count(*) from ~users) as users, (select count(*) from ~files where deleted_at is null) as files, (select coalesce(sum(size), 0) from ~files) as bytes');
     const uses = await db.rows('select name, sum(n) as n from ~counts where day > current_date - 30 group by name');
     return [{ ...sum, properties: all.length, complete: all.filter(p => !review(p.data, p.files).bad.length).length, limit: config.siteMb * 1048576, uses: Object.fromEntries(uses.map(u => [u.name, Number(u.n)])), list: users }];

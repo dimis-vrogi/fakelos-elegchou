@@ -34,7 +34,7 @@ test('what is kept for use without a connection exists, and is all that the page
   const sw = read('sw.js'), kept = [...sw.matchAll(/^const (?:FIRST|MORE) = (\[.*\]);$/gm)].flatMap(m => JSON.parse(m[1])), version = readdirSync(new URL('a/', dist));
   assert.equal(version.length, 1, 'no files of an earlier build'); assert.ok(kept.length > 30);
   for (const a of kept) assert.ok(existsSync(new URL(fileFor(a, '/'), dist)), a);
-  // Every script and font, except the ones that only some PDFs need.
-  const all = readdirSync(new URL('a/', dist), { recursive: true, withFileTypes: true }).filter(f => f.isFile() && /\.(js|css|woff2|ttf)$/.test(f.name)).map(f => `${f.parentPath}/${f.name}`.split('/dist')[1]).filter(f => !f.includes('/pdf-fonts/') && !f.includes('/pdf-wasm/'));
+  // Every script and font, except the ones that only some PDFs need and the reader for photos, which is kept once it has been used.
+  const all = readdirSync(new URL('a/', dist), { recursive: true, withFileTypes: true }).filter(f => f.isFile() && /\.(js|css|woff2|ttf)$/.test(f.name)).map(f => `${f.parentPath}/${f.name}`.split('/dist')[1]).filter(f => !f.includes('/pdf-fonts/') && !f.includes('/pdf-wasm/') && !f.includes('/ocr/'));
   assert.deepEqual(all.filter(f => !kept.includes(f)), []);
 });

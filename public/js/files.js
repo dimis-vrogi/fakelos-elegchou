@@ -31,13 +31,54 @@ export async function drawPage(doc, number, width) {
 
 export const toJpeg = (canvas, quality = 0.86) => new Promise((yes, no) => canvas.toBlob(async b => (b ? yes(new Uint8Array(await b.arrayBuffer())) : no(new Problem('broken'))), 'image/jpeg', quality));
 
+const PAGES = 15; // policies come with long terms at the end, and what matters is in front
+async function wordsOf(doc) {
+  let text = '';
+  for (let i = 1; i <= Math.min(PAGES, doc.numPages); i++) text += (await (await doc.getPage(i)).getTextContent()).items.map(x => x.str + (x.hasEOL ? ' ' : '')).join(' ') + '\n';
+  return text;
+}
+const enough = text => (text.match(/[A-Za-zΑ-Ωα-ωά-ώ]/g) || []).length >= 80;
 async function readPdf(bytes, item) {
   const doc = await openPdf(bytes);
   try {
-    let text = '';
-    if (DATED.includes(item)) for (let i = 1; i <= Math.min(6, doc.numPages); i++) text += (await (await doc.getPage(i)).getTextContent()).items.map(x => x.str + (x.hasEOL ? ' ' : '')).join(' ') + '\n';
-    return { pages: doc.numPages, guess: text ? findExpiry(text) : null };
+    const text = await wordsOf(doc);
+    return { pages: doc.numPages, text, guess: DATED.includes(item) ? findExpiry(text) : null };
   } finally { doc.loadingTask.destroy(); }
+}
+
+const quarter = (img, turns) => {
+  const w = img.width, h = img.height, canvas = document.createElement('canvas'), c = canvas.getContext('2d');
+  canvas.width = turns % 2 ? h : w; canvas.height = turns % 2 ? w : h;
+  c.translate(canvas.width / 2, canvas.height / 2); c.rotate(turns * Math.PI / 2); c.drawImage(img, -w / 2, -h / 2);
+  return canvas;
+};
+/**
+ * The words in a file. A PDF usually has them inside. A photo or a scan is read letter by letter, here on the device.
+ * @param good says whether a text already makes sense. If not, a photo is also tried on its side.
+ * @returns {{text: string, read: 'text'|'photo'|'none'}}
+ */
+export async function readWords(bytes, mime, { known = '', scattered = false, good = () => true } = {}) {
+  if (enough(known)) return { text: known, read: 'text' };
+  const { recognise } = await import('./ocr.js');
+  let text = '';
+  if (mime === 'application/pdf') {
+    const doc = await openPdf(bytes);
+    try {
+      text = known || await wordsOf(doc);
+      if (enough(text)) return { text, read: 'text' };
+      for (let i = 1; i <= Math.min(4, doc.numPages); i++) text += '\n' + await recognise(await drawPage(doc, i, 1900), scattered);
+    } finally { doc.loadingTask.destroy(); }
+  } else {
+    const img = await decode(new Blob([bytes], { type: mime }));
+    try {
+      const up = quarter(img, 0);
+      text = await recognise(up, scattered);
+      // On labels the letters come in very different sizes. A smaller copy often shows what the first look missed.
+      if (scattered) { const small = document.createElement('canvas'); small.width = up.width >> 1; small.height = up.height >> 1; small.getContext('2d').drawImage(up, 0, 0, small.width, small.height); text += '\n' + await recognise(small, false) + '\n' + await recognise(small, true); }
+      for (const turns of [1, 3, 2]) { if (good(text)) break; const more = await recognise(quarter(up, turns), scattered); if (good(more)) text = more; }
+    } finally { img.close?.(); }
+  }
+  return { text, read: /[A-Za-zΑ-Ωα-ω]{3}/.test(text) ? 'photo' : 'none' };
 }
 
 async function decode(file) {
@@ -66,7 +107,7 @@ export async function turnPhoto(bytes, type) {
   return toJpeg(canvas, 0.9);
 }
 
-/** @returns {{name, mime, bytes, pages, guess}} */
+/** @returns {{name, mime, bytes, pages, guess, text}} */
 export async function prepare(file, item) {
   const mime = sniff(new Uint8Array(await file.slice(0, 1100).arrayBuffer()));
   if (mime === 'application/pdf') {
@@ -76,5 +117,5 @@ export async function prepare(file, item) {
   }
   if (!mime && !/^image\//.test(file.type) && !/\.(heic|heif|webp|avif)$/i.test(file.name)) throw new Problem('type');
   const bytes = await shrink(file);
-  return { name: file.name.replace(/\.\w+$/, '') + '.jpg', mime: 'image/jpeg', bytes, pages: 1, guess: null };
+  return { name: file.name.replace(/\.\w+$/, '') + '.jpg', mime: 'image/jpeg', bytes, pages: 1, guess: null, text: '' };
 }

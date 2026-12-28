@@ -1,9 +1,9 @@
 // The reply to the inspection email. It lists what is in place, never what is missing.
-import { notice, review } from './rules.js';
+import { inPlace, notice, review } from './rules.js';
 import { TEXT, sayProof, showDate } from './text.js';
 
 export function reply(p, files, lang = 'el') {
-  const T = TEXT[lang], t = T.letter, n = notice(p), have = review(p, files).items.filter(i => i.state !== 'bad');
+  const T = TEXT[lang], t = T.letter, n = notice(p), have = review(p, files).items.filter(inPlace);
   const proof = i => { const s = sayProof(i.key, i, lang); return s.charAt(0).toLocaleLowerCase(lang) + s.slice(1); };
   const about = [p.ama && `${t.ama}: ${p.ama}`, p.address && `${t.address}: ${p.address}`].filter(Boolean);
   return {

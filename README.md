@@ -45,6 +45,8 @@ The tables are created on the first start, in a schema of their own.
 | | |
 |---|---|
 | `public/js/rules.js` | The 12 requirements and when each one counts as in place |
+| `public/js/check.js` | What the words of a file prove, and what the paper contradicts |
+| `public/js/ocr.js` | Reads photos and scans on the visitor's device, in Greek and English |
 | `public/js/text.js` | Every word, in both languages, and the sources of the rules |
 | `public/js/pages/` | The pages |
 | `public/js/makepdf.js` | The single PDF, the phone sheet, the first-aid label and the blank checklist |
@@ -55,6 +57,12 @@ The tables are created on the first start, in a schema of their own.
 | `src/` | The server of the edition with accounts |
 
 **When a rule changes:** edit `rules.js` and `text.js`, and move `RULES_CHECKED` in `rules.js` to the day you checked. The site shows that date.
+
+## How a file is checked
+
+Nothing gets a tick because someone says so. The words of each file are read on the visitor's device: from the PDF itself, or letter by letter from a photo or a scan (about 7 MB, fetched the first time one needs it). `check.js` looks for what the requirement asks for, `MUST` in `rules.js` lists it, and `test/check.test.js` shows what passes and what does not. If something cannot be read, the host can look and vouch for the file; that shows as the host's own statement and never as a tick. What the paper itself contradicts, such as a 2 kg extinguisher, cannot be vouched for.
+
+The check cannot tell whether a document is genuine, and it recognises things in photos only by the words on them. When the way of checking changes, raise `CHECK` in `rules.js` so that every file is checked again.
 
 ## Put it online
 

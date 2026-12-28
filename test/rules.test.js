@@ -3,12 +3,14 @@ import { test } from 'node:test';
 import { findExpiry } from '../public/js/dates.js';
 import { calendar } from '../public/js/ics.js';
 import { reply } from '../public/js/letter.js';
-import { FIELDS, ITEMS, KIT, addDays, byUrgency, clean, daysTo, doubleUntil, isDate, needs, nextNotice, notice, review, sniff, status } from '../public/js/rules.js';
+import { FIELDS, ITEMS, KIT, CHECK, MUST, addDays, byUrgency, checkedFor, clean, cleanCheck, daysTo, doubleUntil, isDate, needs, nextNotice, notice, review, sniff, status } from '../public/js/rules.js';
 import { TEXT, latin, sayStatus } from '../public/js/text.js';
 import { remindersFor } from '../src/jobs.js';
 
-const now = '2026-12-27', full = { m2: 62, beds: 1, 'ins.until': '2027-08-01', 'yde.until': '2030-01-01', 'pest.until': '2027-06-30', 'ext.have': 1, 'smoke.have': 2, 'exit.ok': true, kit: KIT, 'phones.ok': true, 'light.ok': true, 'height.ok': true, 'ac.ok': true };
-const files = ['ins', 'yde', 'pest', 'permit'].map(item => ({ item }));
+const now = '2026-12-27', full = { ama: '00001234567', m2: 62, beds: 1, 'ins.until': '2027-08-01', 'yde.until': '2030-01-01', 'pest.until': '2027-06-30', address: 'Παραδείγματος 12', hospital: '2100000001', taxi: '2100000002' };
+// Files whose check found everything
+const seen = (item, more = {}) => ({ item, check: { v: CHECK, for: checkedFor(full, item), read: 'text', has: MUST[item].filter(k => k !== 'until'), no: [], dates: full[item + '.until'] ? [full[item + '.until']] : [], over: '', other: '', id: 'a1', mine: false, ...more } });
+const files = [...ITEMS.map(k => seen(k)), seen('smoke', { id: 'b2' })];
 
 test('dates count whole days, also over a change of the clock', () => {
   assert.equal(addDays('2027-03-27', 2), '2027-03-29');
@@ -24,6 +26,8 @@ test('extinguishers go by area and detectors by bedrooms', () => {
 });
 
 test('a complete property has all twelve', () => {
+  const old = { ...full, 'ext.have': 1, 'smoke.have': 2, 'exit.ok': true, kit: KIT, 'phones.ok': true, 'light.ok': true, 'height.ok': true, 'ac.ok': true };
+  assert.deepEqual([review(old, [], now).ready, review(old, [], now).bad.length], [0, 12], 'nothing is in place because someone said so');
   const r = review(full, files, now);
   assert.equal(r.total, 12); assert.equal(r.ready, 12); assert.deepEqual(r.bad, []); assert.equal(r.next.key, 'pest');
 });
@@ -34,17 +38,35 @@ test('a document needs its file and a date that has not passed', () => {
   assert.equal(s({ 'ins.until': '' }, []).code, 'missing');
   assert.equal(s({}, []).code, 'nofile');
   assert.deepEqual([s({ 'ins.until': '2026-12-26' }).state, s({ 'ins.until': '2026-12-26' }).code], ['bad', 'expired']);
-  assert.deepEqual([s({ 'ins.until': now }).state, s({ 'ins.until': now }).days], ['soon', 0]);
-  assert.equal(s({ 'ins.until': addDays(now, 30) }).state, 'soon');
-  assert.equal(s({ 'ins.until': addDays(now, 31) }).state, 'ok');
+  assert.deepEqual([s({ 'ins.until': now }, [seen('ins', { dates: [now] })]).state, s({ 'ins.until': now }).days], ['soon', 0]);
+  const dated = n => s({ 'ins.until': addDays(now, n) }, [seen('ins', { dates: [addDays(now, n)] })]).state;
+  assert.equal(dated(30), 'soon'); assert.equal(dated(31), 'ok');
+  assert.equal(s({ 'ins.until': addDays(now, 40) }).state, 'look', 'a date that the document does not show is not proof');
 });
 
 test('the other requirements', () => {
   assert.equal(status(full, [], 'permit', now).state, 'bad');
-  assert.equal(status({ ...full, kit: KIT.slice(1) }, [], 'aid', now).code, 'kit');
-  assert.equal(status({ high: true }, [], 'ac', now).code, 'exempt');
-  assert.equal(status({ m2: 140, 'ext.have': 1 }, [], 'ext', now).state, 'bad');
+  assert.equal(status({ ...full, high: true }, [], 'ac', now).state, 'bad'); assert.equal(status({ ...full, high: true }, [seen('ac', { has: ['altitude'] })], 'ac', now).code, 'exempt'); assert.equal(status({ ...full, high: true }, files, 'ac', now).state, 'look');
+  assert.deepEqual([status({ ...full, m2: 140 }, files, 'ext', now)].map(s => [s.state, s.have, s.need]), [['bad', 1, 2]]);
   assert.equal(review({}, [], now).ready, 0);
+});
+
+test('a file that the program could not read in full waits for the host, and never gets a tick', () => {
+  const s = (more, p = full) => status(p, [seen('permit', more)], 'permit', now);
+  assert.equal(s({}).state, 'ok'); assert.equal(s({ has: ['permit', 'home'] }).state, 'look'); assert.equal(s({ has: ['permit', 'home'], mine: true }).state, 'mine'); assert.equal(s({ has: [], other: 'ins' }).state, 'look');
+  assert.deepEqual([status(full, [{ item: 'permit' }], 'permit', now).code, s({}, { ...full, address: 'Άλλη οδός 3' }).code], ['wait', 'wait'], 'unchecked, or checked for another address');
+  assert.equal(status(full, [seen('permit'), seen('permit', { has: [] })], 'permit', now).state, 'look', 'an unrelated file does not travel along');
+  assert.equal(status(full, [seen('permit', { has: ['permit'] }), seen('permit', { has: ['permit', 'home', 'place'] })], 'permit', now).state, 'ok', 'two pages together');
+  const two = (...l) => { const r = status(full, l, 'smoke', now); return [r.state, r.have]; };
+  assert.deepEqual(two(seen('smoke'), seen('smoke')), ['bad', 1], 'the same photo twice'); assert.deepEqual(two(seen('smoke'), seen('smoke', { id: 'c', has: ['photo'], mine: true })), ['mine', 2]);
+  assert.deepEqual(['ext', 'height'].map(k => status(full, [seen(k, { has: [], no: [k === 'ext' ? 'kilos' : 'metres'], mine: true })], k, now).code), ['short', 'short'], 'nobody can vouch against the paper itself');
+  const r = review(full, files.map(f => (f.item === 'exit' ? seen('exit', { has: ['photo'], mine: true }) : f)), now); assert.deepEqual([r.ready, r.mine.length, r.bad.length], [11, 1, 0]);
+  assert.equal(status({ ...full, 'ins.until': '' }, [seen('ins', { dates: [], over: '2026-02-01' })], 'ins', now).code, 'expired', 'the paper itself says it has run out');
+});
+
+test('a stored check keeps its form', () => {
+  const c = seen('ins').check; assert.deepEqual(cleanCheck(c), c); assert.equal(cleanCheck({ ...c, extra: 1 }).extra, undefined); assert.equal(cleanCheck({ ...c, mine: 'yes' }).mine, false);
+  for (const bad of [null, {}, { ...c, v: 0 }, { ...c, has: ['x'] }, { ...c, has: 'photo' }, { ...c, dates: ['soon'] }, { ...c, other: 'x' }, { ...c, id: '<b>' }, { ...c, for: 'x'.repeat(201) }]) assert.equal(cleanCheck(bad), null);
 });
 
 test('the notice counts ten days, unless it names a date', () => {
@@ -113,7 +135,7 @@ test('the calendar file keeps to its line length and escapes commas', () => {
 
 test('urgent properties come first', () => {
   const x = (id, data, f = files) => ({ id, review: review(data, f, now), notice: notice(data, now) });
-  const list = [x('fine', full), x('gaps', { ...full, 'exit.ok': false }), x('more gaps', full, []), x('notice', { ...full, 'notice.on': '2026-12-24' })].sort(byUrgency).map(i => i.id);
+  const list = [x('fine', full), x('gaps', full, files.filter(f => f.item !== 'exit')), x('more gaps', full, []), x('notice', { ...full, 'notice.on': '2026-12-24' })].sort(byUrgency).map(i => i.id);
   assert.deepEqual(list, ['notice', 'more gaps', 'gaps', 'fine']);
 });
 

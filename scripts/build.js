@@ -20,4 +20,15 @@ await copy('pdfjs-dist/legacy/build/pdf.min.mjs', 'pdf.js');
 await copy('pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'pdf.worker.js');
 await cp(new URL('pdfjs-dist/standard_fonts/', nm), new URL('pdf-fonts/', out), { recursive: true });
 await cp(new URL('pdfjs-dist/wasm/', nm), new URL('pdf-wasm/', out), { recursive: true });
+// Reads the letters in photos and scans: the program, its three builds for older and newer browsers, and the Greek and English data.
+await mkdir(new URL('ocr/', out));
+await copy('tesseract.js/dist/tesseract.esm.min.js', 'ocr/tesseract.js');
+// Version 7.0.0 names a language by its data instead of its code when the data is handed over directly.
+await copy('tesseract.js/dist/worker.min.js', 'ocr/worker.js', s => {
+  const wrong = '?t:t.data})).join("+")';
+  if (s.split(wrong).length !== 2) throw new Error('The reader changed. Look at this line again.');
+  return s.replace(wrong, '?t:t.code})).join("+")');
+});
+for (const n of ['lstm', 'simd-lstm', 'relaxedsimd-lstm']) await cp(new URL(`tesseract.js-core/tesseract-core-${n}.wasm.js`, nm), new URL(`ocr/tesseract-core-${n}.wasm.js`, out));
+for (const l of ['ell', 'eng']) await cp(new URL(`@tesseract.js-data/${l}/4.0.0_best_int/${l}.traineddata.gz`, nm), new URL(`ocr/${l}.bin`, out));
 console.log('Libraries copied to public/vendor');

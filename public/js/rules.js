@@ -41,6 +41,7 @@ export const FIELDS = {
   name: text(60), ama: text(30), address: text(140), m2: count(1, 5000), beds: count(0, 50), high: yes,
   manager: text(90), phone: text(40), hospital: text(60), taxi: text(60),
   'ins.until': date, 'yde.until': date, 'pest.until': date,
+  // The next three lines are from before every tick needed a file. They no longer count for anything, but old backups have them.
   'ext.have': count(0, 99), 'smoke.have': count(0, 99),
   'exit.ok': yes, 'phones.ok': yes, 'light.ok': yes, 'height.ok': yes, 'ac.ok': yes,
   kit: v => Array.isArray(v) && v.length <= KIT.length && new Set(v).size === v.length && v.every(k => KIT.includes(k)),
@@ -61,44 +62,92 @@ export function clean(changes) {
   return out;
 }
 
+/* ---------- the proof ---------- */
+
+// What the program has to read in the files of each requirement before it ticks it. check.js knows how each one is
+// recognised. 'until' is the date the host entered, found next to a word such as "expires". 'place' is the address or the
+// AMA number of this property. 'photo' is a picture taken on the spot, as opposed to a PDF.
+export const MUST = {
+  ins: ['policy', 'liability', 'place', 'until'], yde: ['yde', 'rcd', 'place', 'until'], pest: ['rodent', 'insect', 'place', 'until'], permit: ['permit', 'home', 'place'],
+  ext: ['photo', 'ext', 'kilos', 'rating'], smoke: ['photo', 'smoke'], exit: ['photo', 'exit'], aid: ['photo', 'labelEl', 'labelEn', ...KIT.slice(0, -1)],
+  phones: ['photo', 'n112', 'n100', 'n199', 'n166', 'n210', 'n108', 'n1056', 'hospital', 'taxi'],
+  light: ['light', 'air', 'share', 'place'], height: ['height', 'metres', 'place'], ac: ['ac', 'cool', 'heat'],
+};
+/** In the mountains an air conditioner is not required, but the altitude needs proof too. */
+export const mustOf = (p, key) => (key === 'ac' && p.high ? ['altitude'] : MUST[key]);
+// One of these shows that a file is about the requirement at all.
+export const ABOUT = { ins: ['liability', 'policy'], yde: ['yde'], pest: ['rodent', 'insect'], permit: ['permit'], ext: ['ext'], smoke: ['smoke'], exit: ['exit'], aid: ['labelEl', 'labelEn', ...KIT.slice(0, -1)], phones: ['n112', 'n166', 'n210'], light: ['light', 'air'], height: ['height'], ac: ['ac', 'altitude'] };
+
+const WORDS = new Set([...Object.values(MUST).flat(), 'altitude', 'stay', 'licence']);
+export const CHECK = 1; // when the way of checking changes, every file is checked again
+/** What a check depends on. When the host corrects the address, the documents are checked again. */
+export const checkedFor = (p, key) => (key === 'phones' ? [p.hospital, p.taxi] : ['ins', 'yde', 'pest', 'permit', 'light', 'height'].includes(key) ? [p.address, p.ama] : []).map(x => (x || '').trim()).join('|');
+export const fresh = (p, f) => f.check?.v === CHECK && f.check.for === checkedFor(p, f.item);
+
+/** Keeps a stored check only when it has the right form. Returns null otherwise. */
+export function cleanCheck(c) {
+  if (!c || typeof c !== 'object' || c.v !== CHECK || typeof c.for !== 'string' || c.for.length > 200 || !['text', 'photo', 'none'].includes(c.read)) return null;
+  const list = (v, max, ok) => Array.isArray(v) && v.length <= max && v.every(ok);
+  if (!list(c.has, 40, x => WORDS.has(x)) || !list(c.no, 9, x => WORDS.has(x)) || !list(c.dates, 20, isDate) || !(c.over === '' || isDate(c.over)) || !(c.other === '' || ITEMS.includes(c.other)) || !/^[0-9a-f]{0,16}$/.test(c.id)) return null;
+  return { v: CHECK, for: c.for.replace(/\u0000/g, ''), read: c.read, has: c.has, no: c.no, dates: c.dates, over: c.over, other: c.other, id: c.id, mine: c.mine === true };
+}
+
+/** What one or more files of a requirement show, and what is still not shown. */
+export function proof(p, files, key) {
+  const has = new Set(files.flatMap(f => f.check?.has || [])), until = p[key + '.until'];
+  if (until && files.some(f => f.check?.dates.includes(until))) has.add('until');
+  const must = mustOf(p, key);
+  const gaps = must.filter(k => !has.has(k));
+  return { must, has, gaps, against: gaps.filter(k => files.some(f => f.check?.no.includes(k))) };
+}
+export const about = f => ABOUT[f.item].some(k => f.check?.has.includes(k));
+
 /* ---------- is it in place? ---------- */
 
 /** How many a property needs: extinguishers by area, detectors for each bedroom and the kitchen. */
 export const needs = (p, key) => (key === 'ext' ? Math.max(1, Math.ceil((p.m2 || 0) / 100)) : (p.beds || 0) + 1);
 
 /**
- * The state of one requirement.
- * @returns {{state: 'ok'|'soon'|'bad', code: string, date?: string, days?: number, have?: number, need?: number}}
+ * The state of one requirement. Nothing is in place without a file.
+ *   ok, soon  the program read the proof in the files; soon means it runs out within 30 days
+ *   mine      the program could not read all of it, and the host looked and vouches for the file
+ *   look      there is a file, but nobody has confirmed it yet
+ *   bad       missing, run out, too few, or the paper itself says that it falls short
+ * @returns {{state: 'ok'|'soon'|'mine'|'look'|'bad', code: string, date?: string, days?: number, have?: number, need?: number}}
  */
 export function status(p, files, key, now = today()) {
-  const has = files.some(f => f.item === key);
-  if (DATED.includes(key)) {
-    const until = p[key + '.until'];
-    if (!until) return { state: 'bad', code: has ? 'nodate' : 'missing' };
-    const days = daysTo(until, now);
-    if (days < 0) return { state: 'bad', code: 'expired', date: until, days };
-    if (!has) return { state: 'bad', code: 'nofile', date: until, days };
-    return { state: days <= SOON ? 'soon' : 'ok', code: days <= SOON ? 'soon' : 'valid', date: until, days };
-  }
-  if (key === 'permit') return has ? { state: 'ok', code: 'filed' } : { state: 'bad', code: 'missing' };
+  const own = files.filter(f => f.item === key), until = DATED.includes(key) ? p[key + '.until'] : '', out = {};
+  if (until) { out.date = until; out.days = daysTo(until, now); if (out.days < 0) return { ...out, state: 'bad', code: 'expired' }; }
+  if (COUNTED.includes(key)) Object.assign(out, { have: 0, need: needs(p, key) });
+  if (!own.length) return { ...out, state: 'bad', code: until ? 'nofile' : COUNTED.includes(key) ? 'count' : 'missing' };
+  if (own.some(f => !fresh(p, f))) return { ...out, state: 'look', code: 'wait' };
+  // A file about something else must not travel along unnoticed.
+  const stray = own.some(f => !about(f) && !f.check.mine);
+  if (COUNTED.includes(key) ? own.some(f => proof(p, [f], key).against.length) : proof(p, own, key).against.length) return { ...out, state: 'bad', code: 'short' };
   if (COUNTED.includes(key)) {
-    const have = p[key + '.have'] || 0, need = needs(p, key);
-    return { state: have >= need ? 'ok' : 'bad', code: 'count', have, need };
+    // One photo for each, and the same photo twice is still one.
+    const sure = new Set(own.filter(f => !proof(p, [f], key).gaps.length).map(f => f.check.id)), said = new Set(own.filter(f => f.check.mine && !sure.has(f.check.id)).map(f => f.check.id));
+    out.have = sure.size + said.size;
+    if (stray || own.some(f => !f.check.mine && !sure.has(f.check.id))) return { ...out, state: 'look', code: 'look' };
+    return { ...out, code: 'count', state: sure.size >= out.need ? 'ok' : out.have >= out.need ? 'mine' : 'bad' };
   }
-  if (key === 'aid') {
-    const have = (p.kit || []).length;
-    return have === KIT.length ? { state: 'ok', code: 'done' } : { state: 'bad', code: have ? 'kit' : 'missing', have, need: KIT.length };
-  }
-  if (key === 'ac' && p.high) return { state: 'ok', code: 'exempt' };
-  return p[key + '.ok'] ? { state: 'ok', code: 'done' } : { state: 'bad', code: 'missing' };
+  const over = own.map(f => f.check.over).filter(Boolean).sort().at(-1);
+  if (stray && !until) return { state: 'look', code: 'look' };
+  if (DATED.includes(key) && !until) return over && !own.some(f => f.check.dates.length) ? { state: 'bad', code: 'expired', date: over, days: daysTo(over, now) } : { state: 'bad', code: 'nodate' };
+  const { gaps } = proof(p, own, key), code = until ? (out.days <= SOON ? 'soon' : 'valid') : key === 'permit' ? 'filed' : key === 'ac' && p.high ? 'exempt' : 'done';
+  if (!gaps.length && !stray) return { ...out, state: code === 'soon' ? 'soon' : 'ok', code };
+  return own.every(f => f.check.mine || !proof(p, [f], key).gaps.length) ? { ...out, state: 'mine', code } : { ...out, state: 'look', code: 'look' };
 }
 
-/** Every requirement at once, for the score, the lists and the reminders. */
+/** Whether a requirement may go into the PDF and the reply. */
+export const inPlace = i => i.state !== 'bad' && i.state !== 'look';
+
+/** Every requirement at once, for the score, the lists and the reminders. "bad" is all that still needs something. */
 export function review(p, files, now = today()) {
   const items = ITEMS.map(key => ({ key, ...status(p, files, key, now) }));
-  const bad = items.filter(i => i.state === 'bad'), soon = items.filter(i => i.state === 'soon');
+  const bad = items.filter(i => !inPlace(i)), mine = items.filter(i => i.state === 'mine'), soon = items.filter(i => !bad.includes(i) && i.code === 'soon');
   const next = items.filter(i => i.date && i.days >= 0).sort((a, b) => a.days - b.days)[0] || null;
-  return { items, bad, soon, ready: items.length - bad.length, total: items.length, next };
+  return { items, bad, mine, soon, ready: items.length - bad.length - mine.length, total: items.length, next };
 }
 
 /** The inspection notice, if one has arrived. The date written on the notice wins over the ten days. */

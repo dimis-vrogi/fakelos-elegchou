@@ -50,6 +50,7 @@ create table if not exists ~files (
   deleted_at timestamptz
 );
 create index if not exists files_property on ~files (property_id);
+alter table ~files add column if not exists verdict jsonb; -- what the check of the file found
 
 -- One row for each reminder that went out, so that none goes out twice.
 create table if not exists ~sent (

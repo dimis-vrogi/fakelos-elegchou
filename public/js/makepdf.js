@@ -1,5 +1,5 @@
 // Builds the one PDF in the browser: cover with contents, phone sheet, then every document and photo.
-import { DOCS, GROUPS, ITEMS, KIT, RULES_CHECKED, notice, review, today } from './rules.js';
+import { DOCS, GROUPS, ITEMS, KIT, RULES_CHECKED, inPlace, notice, review, today } from './rules.js';
 import { TEXT, sayProof, showDate } from './text.js';
 import { Problem, drawPage, openPdf, toJpeg } from './files.js';
 
@@ -182,7 +182,7 @@ async function addPhotos(k, list, title, big) {
  */
 export async function makeFile(property, read, { lang = 'el', onStep = () => {} } = {}) {
   const T = TEXT[lang], t = T.p, p = property.data, k = await start(lang, `${t.title}${p.name ? ': ' + p.name : ''}`);
-  const items = review(p, property.files).items.filter(i => i.state !== 'bad'), flat = [], skipped = [], marks = [];
+  const items = review(p, property.files).items.filter(inPlace), flat = [], skipped = [], marks = [];
   const use = ITEMS.filter(key => items.some(i => i.key === key)).flatMap(key => property.files.filter(f => f.item === key));
   let step = 0;
   for (const it of items) {
